@@ -209,7 +209,8 @@ class Phase3ShoppingUiAndNavigationRobolectricTest {
     composeTestRule.waitForIdle()
 
     // Filter Purchased
-    composeTestRule.onNodeWithTag("shopping_filter_purchased").performScrollTo().performClick()
+    composeTestRule.onNodeWithTag("shopping_lists_lazy_column").performScrollToNode(hasTestTag("shopping_filter_purchased"))
+    composeTestRule.onNodeWithTag("shopping_filter_purchased").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("shopping_lists_lazy_column").performScrollToNode(hasTestTag("shopping_item_b"))
     composeTestRule.onNodeWithTag("shopping_item_b").assertIsDisplayed()
