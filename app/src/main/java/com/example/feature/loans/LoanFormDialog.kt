@@ -260,7 +260,7 @@ fun LoanFormDialog(
 
         if (previewCalc != null) {
           Surface(
-            color = OceanTheme.colors.cardSubtle,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = MaterialTheme.shapes.small,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -269,7 +269,7 @@ fun LoanFormDialog(
                 text = "Estimated Monthly EMI: ${FormatMoneyUseCase().format(previewCalc.monthlyEmiMoney)}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.primary,
               )
               Text(
                 text = "Total Interest: ${FormatMoneyUseCase().format(previewCalc.totalInterestMoney)}",
