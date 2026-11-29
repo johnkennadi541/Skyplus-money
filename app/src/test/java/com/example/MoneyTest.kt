@@ -22,13 +22,13 @@ class MoneyTest {
     assertEquals(30L, sum.minorUnits)
     assertEquals(BigDecimal("0.30"), sum.toBigDecimal())
     assertEquals("$0.30", formatMoney(sum, Locale.US))
+  }
 
   @Test
   fun `INR uses Indian digit grouping when the locale asks for it`() {
     val amount = Money.fromMinorUnits(14_230_000L, "INR")
     val text = formatMoney(amount, Locale("en", "IN"))
     assertTrue("Expected Indian grouping in: $text", text.contains("1,42,300"))
-  }
   }
 
   @Test
