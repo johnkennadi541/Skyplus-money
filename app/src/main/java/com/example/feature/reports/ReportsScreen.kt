@@ -31,6 +31,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -222,6 +223,7 @@ fun ReportsContent(
               selected = selectedPeriod == period,
               onClick = { onSelectPeriod(period) },
               label = { Text(period.label) },
+              colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer),
               modifier = Modifier.testTag("report_period_${period.name.lowercase()}"),
             )
           }
@@ -236,6 +238,7 @@ fun ReportsContent(
               )
             },
             label = { Text(ReportPeriodType.CUSTOM.label) },
+            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer),
             modifier = Modifier.testTag("report_period_custom"),
           )
         }
@@ -257,6 +260,7 @@ fun ReportsContent(
                 selected = currency == activeCurrency,
                 onClick = { onSelectCurrency(currency) },
                 label = { Text(currency) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer),
                 modifier = Modifier.testTag("report_currency_${currency.lowercase()}"),
               )
             }
@@ -279,6 +283,7 @@ fun ReportsContent(
               selected = selectedTab == tab,
               onClick = { onSelectTab(tab) },
               label = { Text(tab.label) },
+              colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer),
               modifier = Modifier.testTag("report_tab_${tab.name.lowercase()}"),
             )
           }
