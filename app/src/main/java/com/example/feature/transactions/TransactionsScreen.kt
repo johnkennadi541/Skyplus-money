@@ -590,7 +590,7 @@ fun TransactionListItem(
             Text(
               text = accountName,
               style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.secondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
               text = "• $dateStr",
