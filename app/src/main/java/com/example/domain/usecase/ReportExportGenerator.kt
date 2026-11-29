@@ -60,7 +60,7 @@ class ReportExportGenerator @Inject constructor() {
   ): String {
     val dateTimeFmt = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
     return buildString {
-      appendLine("SKYPLUS MONEY — Personal Financial Report")
+      appendLine("SkyPlus Money — Personal Financial Report")
       appendLine("Period: ${snapshot.window.periodType.label} (${snapshot.window.label})")
       appendLine("Generated: ${dateTimeFmt.format(Date(generatedAtMillis))}")
       appendLine()
@@ -277,7 +277,7 @@ $paragraphsXml
 
     fun drawPageBanner(targetCanvas: Canvas, isFirstPage: Boolean) {
       targetCanvas.drawRect(0f, 0f, pageWidth.toFloat(), 44f, headerBgPaint)
-      val bannerTitle = if (isFirstPage) "SKYPLUS MONEY — Financial Report" else "SKYPLUS MONEY — Financial Report (cont.)"
+      val bannerTitle = if (isFirstPage) "SkyPlus Money — Financial Report" else "SkyPlus Money — Financial Report (cont.)"
       targetCanvas.drawText(bannerTitle, marginX, 28f, headerTextPaint)
     }
 
@@ -333,7 +333,7 @@ $paragraphsXml
 
     fun startNewStream() {
       currentStream.append("0.118 0.227 0.541 rg 0 802 595 40 re f\n")
-      currentStream.append("BT /F2 14 Tf 1 1 1 rg 40 816 Td (SKYPLUS MONEY - Financial Report) Tj ET\n")
+      currentStream.append("BT /F2 14 Tf 1 1 1 rg 40 816 Td (SkyPlus Money - Financial Report) Tj ET\n")
       currentStream.append("0 0 0 rg\n")
       y = 776
     }
@@ -430,7 +430,7 @@ $paragraphsXml
     val dFmt = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
     val lines = mutableListOf<ReportLine>()
 
-    lines += ReportLine("SKYPLUS MONEY — Comprehensive Financial Report", isHeading = true)
+    lines += ReportLine("SkyPlus Money — Comprehensive Financial Report", isHeading = true)
     lines += ReportLine("Date Range: ${snapshot.window.periodType.label} (${snapshot.window.label})")
     lines += ReportLine("Window: ${dFmt.format(Date(snapshot.window.startDateMillis))} to ${dFmt.format(Date(snapshot.window.endDateMillis))}")
     lines += ReportLine("Generated At: ${dtFmt.format(Date(generatedAtMillis))}")

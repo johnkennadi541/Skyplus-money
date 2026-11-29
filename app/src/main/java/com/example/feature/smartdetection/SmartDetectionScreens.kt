@@ -458,7 +458,7 @@ fun NotificationAccessSetupScreen(
         }
         Spacer(modifier = Modifier.height(OceanSpacing.sm))
         Text(
-          text = "Why SKYPLUS MONEY requests Notification Access:\n" +
+          text = "Why SkyPlus Money requests Notification Access:\n" +
             "• Automatically detects debit, credit, UPI, card, wallet, and refund alerts from your chosen bank/payment apps.\n" +
             "• Eliminates manual entry while staying 100% compliant with Google Play permissions.",
           style = MaterialTheme.typography.bodyMedium,

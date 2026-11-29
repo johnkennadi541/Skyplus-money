@@ -261,7 +261,7 @@ class ReportsViewModel @Inject constructor(
           Intent(Intent.ACTION_SEND).apply {
             type = exported.mimeType
             putExtra(Intent.EXTRA_STREAM, shareUri)
-            putExtra(Intent.EXTRA_SUBJECT, "SKYPLUS MONEY — ${reportSnapshot.value.window.label} Report")
+            putExtra(Intent.EXTRA_SUBJECT, "SkyPlus Money — ${reportSnapshot.value.window.label} Report")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
           }
         val chooser = Intent.createChooser(sendIntent, "Share ${exported.format.label} Financial Report")
@@ -293,7 +293,7 @@ class ReportsViewModel @Inject constructor(
           val body = exportGenerator.buildEmailSummaryBody(snapshot)
           PreparedEmailPreview(
             recipientEmail = recipient,
-            subject = "SKYPLUS MONEY ${emailSettings.value.frequency.label} Report — ${snapshot.window.label}",
+            subject = "SkyPlus Money ${emailSettings.value.frequency.label} Report — ${snapshot.window.label}",
             bodyPreview = body,
             attachmentFile = pdfFile,
           )
