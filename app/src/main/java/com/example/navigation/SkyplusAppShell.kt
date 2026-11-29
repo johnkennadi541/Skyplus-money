@@ -69,6 +69,7 @@ import com.example.domain.model.ThemePreference
 import com.example.feature.accounts.AccountDetailScreen
 import com.example.feature.accounts.AccountsContent
 import com.example.feature.accounts.AccountsScreen
+import com.example.core.notifications.ReminderPermissionEffect
 import com.example.feature.accounts.AccountsViewModel
 import com.example.feature.authentication.AuthFoundationScreen
 import com.example.feature.authentication.AuthLoadingScreen
@@ -292,6 +293,9 @@ fun SkyplusAppShell(
   cardsViewModel: CardsViewModel? = null,
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
 ) {
+  // Bill reminders need the notification permission; asking here means asking after sign-in.
+  ReminderPermissionEffect()
+
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = backStackEntry?.destination
   val showTopLevelNav =
