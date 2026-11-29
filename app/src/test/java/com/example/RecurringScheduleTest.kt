@@ -61,7 +61,9 @@ class RecurringScheduleTest {
 
   @Test
   fun `three missed months produce three occurrences, oldest first`() {
-    val nextDue = at(2026, 7, 5) // 5 Aug
+    // The stored due date is what gets posted first, so the test starts it at the 09:00 the
+    // schedule uses for every later occurrence.
+    val nextDue = at(2026, 7, 5, 9) // 5 Aug, 09:00
     val until = at(2026, 10, 10) // 10 Nov
     val occurrences = RecurringSchedule.occurrencesUpTo(nextDue, until, "MONTHLY", 5, 1, utc)
     assertEquals(4, occurrences.size) // Aug, Sep, Oct, Nov
