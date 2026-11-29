@@ -1085,7 +1085,7 @@ fun DetectionHistoryScreen(
             Spacer(modifier = Modifier.height(OceanSpacing.xs))
             Row(horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xs)) {
               OceanStatusBadge(
-                text = event.status.name,
+                text = event.status.displayLabel(),
                 tone = when (event.status) {
                   DetectionEventStatus.AUTO_SAVED, DetectionEventStatus.APPROVED -> BadgeTone.POSITIVE
                   DetectionEventStatus.IN_REVIEW -> BadgeTone.WARNING
@@ -1101,3 +1101,12 @@ fun DetectionHistoryScreen(
     }
   }
 }
+
+private fun DetectionEventStatus.displayLabel(): String =
+  when (this) {
+    DetectionEventStatus.AUTO_SAVED -> "Auto-saved"
+    DetectionEventStatus.APPROVED -> "Approved"
+    DetectionEventStatus.IN_REVIEW -> "In review"
+    DetectionEventStatus.DISMISSED -> "Dismissed"
+    DetectionEventStatus.DUPLICATE -> "Duplicate"
+  }
