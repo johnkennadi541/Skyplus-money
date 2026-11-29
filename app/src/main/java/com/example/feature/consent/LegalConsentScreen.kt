@@ -95,7 +95,7 @@ fun LegalConsentScreen(
         ) {
           OceanStatusBadge(
             text = stringResource(R.string.legal_consent_badge),
-            tone = BadgeTone.GOLD,
+            tone = BadgeTone.INFO,
           )
           OutlinedButton(
             onClick = onSignOut,
@@ -240,7 +240,7 @@ fun LegalConsentScreen(
             Icon(
               imageVector = Icons.Rounded.Security,
               contentDescription = null,
-              tint = MaterialTheme.colorScheme.tertiary,
+              tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.width(OceanSpacing.sm))
             Text(
@@ -270,7 +270,7 @@ fun LegalConsentScreen(
           Text(
             text = if (showFullPrivacy) "Hide Full Privacy Policy" else "Read Full Privacy Policy",
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.tertiary,
+            color = MaterialTheme.colorScheme.primary,
             modifier =
               Modifier.minimumInteractiveComponentSize()
                 .clickable { showFullPrivacy = !showFullPrivacy }
@@ -294,7 +294,7 @@ fun LegalConsentScreen(
               checked = privacyAccepted,
               onCheckedChange = null,
               modifier = Modifier.testTag("privacy_checkbox"),
-              colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.tertiary),
+              colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
             )
             Spacer(modifier = Modifier.width(OceanSpacing.xs))
             Text(
@@ -316,8 +316,8 @@ fun LegalConsentScreen(
           shape = MaterialTheme.shapes.medium,
           colors =
             ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.secondary,
-              contentColor = MaterialTheme.colorScheme.onSecondary,
+              containerColor = MaterialTheme.colorScheme.primary,
+              contentColor = MaterialTheme.colorScheme.onPrimary,
               disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
               disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             ),
