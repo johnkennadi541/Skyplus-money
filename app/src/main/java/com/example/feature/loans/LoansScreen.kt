@@ -197,12 +197,14 @@ fun LoansContent(
     ) {
       // Header
       item {
-        Row(
+        Column(
           modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
         ) {
-          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
             IconButton(
               onClick = onNavigateBack,
               modifier = Modifier.minimumInteractiveComponentSize().testTag("loans_back_button"),
@@ -212,7 +214,7 @@ fun LoansContent(
                 contentDescription = stringResource(R.string.cd_navigate_back),
               )
             }
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
               Text(
                 text = stringResource(R.string.loans_title),
                 style = MaterialTheme.typography.headlineSmall,
@@ -225,7 +227,11 @@ fun LoansContent(
               )
             }
           }
-          Row(horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xxs)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
             IconButton(
               onClick = onOpenEmiCalculator,
               modifier = Modifier.minimumInteractiveComponentSize().testTag("loans_open_calculator_button"),
