@@ -171,22 +171,27 @@ fun BudgetsContent(
     ) {
       // Header Section
       item {
-        Row(
+        Column(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+          verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
         ) {
           OceanSectionHeader(
             title = stringResource(R.string.budgets_title),
-            subtitle = "Active spending envelopes & threshold monitoring",
+            subtitle = "Plan spending and keep track of your limits",
+            modifier = Modifier.fillMaxWidth(),
           )
-          Button(
-            onClick = { showCreateDialog = true },
-            modifier = Modifier.testTag("create_budget_button"),
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
           ) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Add Budget")
+            Button(
+              onClick = { showCreateDialog = true },
+              modifier = Modifier.testTag("create_budget_button"),
+            ) {
+              Icon(Icons.Rounded.Add, contentDescription = null)
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("Add Budget")
+            }
           }
         }
       }
