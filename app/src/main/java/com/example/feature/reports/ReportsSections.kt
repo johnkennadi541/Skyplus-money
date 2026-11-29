@@ -618,7 +618,7 @@ fun ExportsAndEmailSection(
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(OceanSpacing.sm)) {
     OceanCard(modifier = Modifier.testTag("reports_export_card")) {
       Text(
-        text = "Export Sanitized Financial Statements",
+        text = "Export Financial Reports",
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
       )
