@@ -602,23 +602,27 @@ private fun InvestmentHoldingCard(
 
     Spacer(modifier = Modifier.height(OceanSpacing.xs))
 
-    Row(
+    Column(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+      verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
     ) {
       Text(
         text = "${holding.quantityDecimal} units • Cost: ${FormatMoneyUseCase().format(investedMoney)}",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      OutlinedButton(
-        onClick = onQuickUpdatePrice,
-        modifier = Modifier.minimumInteractiveComponentSize().testTag("quick_price_button_${holding.id}"),
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
       ) {
-        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
-        Spacer(modifier = Modifier.width(4.dp))
-        Text("Price")
+        OutlinedButton(
+          onClick = onQuickUpdatePrice,
+          modifier = Modifier.minimumInteractiveComponentSize().testTag("quick_price_button_${holding.id}"),
+        ) {
+          Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
+          Spacer(modifier = Modifier.width(4.dp))
+          Text("Price")
+        }
       }
     }
 
