@@ -116,24 +116,25 @@ fun SavingsGoalsContent(
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       item {
-        Row(
+        Column(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+          verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
         ) {
-          // OceanSectionHeader fills its width internally, so it needs a weight here or it
-          // would push the New goal button off the row entirely.
           OceanSectionHeader(
             title = "Savings goals",
             subtitle = "Saved amounts are always calculated from your contributions",
-            modifier = Modifier.weight(1f),
           )
-          SkyplusPrimaryButton(
-            text = "New goal",
-            onClick = { showCreateDialog = true },
-            icon = Icons.Rounded.Add,
-            modifier = Modifier.testTag("add_goal_button"),
-          )
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+          ) {
+            SkyplusPrimaryButton(
+              text = "New goal",
+              onClick = { showCreateDialog = true },
+              icon = Icons.Rounded.Add,
+              modifier = Modifier.testTag("add_goal_button"),
+            )
+          }
         }
       }
 
