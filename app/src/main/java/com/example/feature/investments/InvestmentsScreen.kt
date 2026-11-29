@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -316,6 +317,13 @@ fun InvestmentsContent(
               selected = activeCurrency == curr,
               onClick = { onSelectCurrency(curr) },
               label = { Text(curr) },
+              colors =
+                FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                  selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
               modifier = Modifier.testTag("investments_currency_chip_$curr"),
             )
           }
@@ -429,6 +437,13 @@ fun InvestmentsContent(
               selected = selectedCategory == null,
               onClick = { onSelectCategory(null) },
               label = { Text("All") },
+              colors =
+                FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                  selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
               modifier = Modifier.testTag("filter_category_all"),
             )
           }
@@ -437,6 +452,13 @@ fun InvestmentsContent(
               selected = selectedCategory == cat,
               onClick = { onSelectCategory(cat) },
               label = { Text(cat.displayName) },
+              colors =
+                FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                  selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
               modifier = Modifier.testTag("filter_category_${cat.name.lowercase()}"),
             )
           }
