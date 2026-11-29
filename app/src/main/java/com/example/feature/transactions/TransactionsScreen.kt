@@ -194,8 +194,8 @@ fun TransactionsContent(
     ) {
       item {
         OceanSectionHeader(
-          title = "Transactions Ledger",
-          subtitle = "Income, expenses, refunds, reversals & atomic transfers",
+          title = "Transactions",
+          subtitle = "Track your income, expenses, transfers and refunds",
           modifier = Modifier.widthIn(max = 760.dp),
         )
       }
