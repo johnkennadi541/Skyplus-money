@@ -138,13 +138,15 @@ fun InvestmentDetailContent(
         .testTag("investment_detail_screen"),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    // Pinned Header
-    Row(
+    // Responsive pinned header: keep long holding names clear and actions on their own row.
+    Column(
       modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
     ) {
-      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         IconButton(
           onClick = onNavigateBack,
           modifier = Modifier.minimumInteractiveComponentSize().testTag("investment_detail_back_button"),
@@ -154,7 +156,7 @@ fun InvestmentDetailContent(
             contentDescription = stringResource(R.string.cd_navigate_back),
           )
         }
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
             text = holding?.name ?: "Investment Detail",
             style = MaterialTheme.typography.titleLarge,
@@ -171,7 +173,11 @@ fun InvestmentDetailContent(
       }
 
       if (holding != null) {
-        Row {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.End,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
           IconButton(
             onClick = { showEditDialog = true },
             modifier = Modifier.minimumInteractiveComponentSize().testTag("edit_holding_button"),
