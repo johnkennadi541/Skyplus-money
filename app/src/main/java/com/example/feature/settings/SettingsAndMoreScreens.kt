@@ -31,6 +31,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -41,6 +45,7 @@ import com.example.core.designsystem.component.BadgeTone
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
+import com.example.core.designsystem.component.SkyplusConfirmDialog
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.DomainModuleDescriptor
@@ -56,6 +61,8 @@ fun MoreScreen(
   modifier: Modifier = Modifier,
   onSignOut: (() -> Unit)? = null,
 ) {
+  var showSignOutConfirm by remember { mutableStateOf(false) }
+
   val plannedModules =
     listOf(
       DomainModuleDescriptor(
@@ -227,7 +234,21 @@ fun MoreScreen(
     }
 
     if (onSignOut != null) {
-      OceanCard(onClick = onSignOut, modifier = Modifier.testTag("more_sign_out_button")) {
+      if (showSignOutConfirm) {
+        SkyplusConfirmDialog(
+          title = "Sign out?",
+          message = "You will need to sign in with Google again. Your data stays on this device.",
+          confirmLabel = "Sign out",
+          destructive = true,
+          confirmTestTag = "sign_out_confirm_button",
+          onConfirm = {
+            showSignOutConfirm = false
+            onSignOut()
+          },
+          onDismiss = { showSignOutConfirm = false },
+        )
+      }
+      OceanCard(onClick = { showSignOutConfirm = true }, modifier = Modifier.testTag("more_sign_out_button")) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
           Icon(
             imageVector = Icons.AutoMirrored.Rounded.Logout,
@@ -379,6 +400,8 @@ fun ProfileScreen(
   onOpenInvestments: () -> Unit = {},
   onSignOut: (() -> Unit)? = null,
 ) {
+  var showSignOutConfirm by remember { mutableStateOf(false) }
+
   BackHandler(onBack = onNavigateBack)
   Column(
     modifier =
@@ -499,7 +522,21 @@ fun ProfileScreen(
     }
 
     if (onSignOut != null) {
-      OceanCard(onClick = onSignOut, modifier = Modifier.testTag("profile_sign_out_button")) {
+      if (showSignOutConfirm) {
+        SkyplusConfirmDialog(
+          title = "Sign out?",
+          message = "You will need to sign in with Google again. Your data stays on this device.",
+          confirmLabel = "Sign out",
+          destructive = true,
+          confirmTestTag = "sign_out_confirm_button",
+          onConfirm = {
+            showSignOutConfirm = false
+            onSignOut()
+          },
+          onDismiss = { showSignOutConfirm = false },
+        )
+      }
+      OceanCard(onClick = { showSignOutConfirm = true }, modifier = Modifier.testTag("profile_sign_out_button")) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
           Icon(imageVector = Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = MaterialTheme.colorScheme.error)
           Spacer(modifier = Modifier.width(OceanSpacing.sm))

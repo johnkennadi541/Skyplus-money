@@ -16,8 +16,8 @@ val JetBrainsMonoFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Norm
 
 val OceanNumericStyle =
   TextStyle(
-    fontFamily = JetBrainsMonoFamily,
-    fontWeight = FontWeight.Medium,
+    fontFamily = PlusJakartaSansFamily,
+    fontWeight = FontWeight.SemiBold,
     fontSize = 14.sp,
     lineHeight = 20.sp,
     fontFeatureSettings = "tnum",

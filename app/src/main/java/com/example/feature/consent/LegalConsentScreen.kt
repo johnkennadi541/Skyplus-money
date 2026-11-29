@@ -188,7 +188,7 @@ fun LegalConsentScreen(
             Spacer(modifier = Modifier.height(OceanSpacing.xs))
             Text(
               text =
-                "1. Acceptance of Terms: By accessing SKYPLUS MONEY, you agree to comply with all financial security and accuracy standards.\n" +
+                "1. Acceptance of Terms: By accessing SkyPlus Money, you agree to comply with all financial security and accuracy standards.\n" +
                   "2. Financial Data Integrity: All records use strict BigDecimal arithmetic. You are responsible for the accuracy of your entered financial entries.\n" +
                   "3. Account Security: You maintain confidentiality of your Google authentication credentials and session state.",
               style = MaterialTheme.typography.bodySmall,

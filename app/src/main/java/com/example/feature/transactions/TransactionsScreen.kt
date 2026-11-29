@@ -609,7 +609,10 @@ fun TransactionListItem(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
           if (transaction.status != TransactionStatus.COMPLETED) {
-            OceanStatusBadge(text = transaction.status.name, tone = BadgeTone.WARNING)
+            OceanStatusBadge(
+              text = transaction.status.displayLabel(),
+              tone = transaction.status.badgeTone(),
+            )
           }
           if (transaction.isAutomaticallyDetected) {
             OceanStatusBadge(text = "Auto-Saved", tone = BadgeTone.POSITIVE)
@@ -1002,7 +1005,7 @@ fun TransactionDetailsDialog(
         DetailRow("Category", transaction.category)
         transaction.merchantOrPayee?.let { DetailRow("Merchant/Payee", it) }
         DetailRow("Date", dateStr)
-        DetailRow("Status", transaction.status.name)
+        DetailRow("Status", transaction.status.displayLabel())
         DetailRow("Transaction ID", transaction.id.take(12) + "…")
         transaction.linkedTransferId?.let { DetailRow("Transfer Link ID", it.take(12) + "…") }
         transaction.referenceId?.let { DetailRow("Reference ID", it) }
@@ -1052,3 +1055,19 @@ private fun DetailRow(label: String, value: String, isHighlighted: Boolean = fal
 }
 
 private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+private fun TransactionStatus.displayLabel(): String =
+  when (this) {
+    TransactionStatus.COMPLETED -> "Completed"
+    TransactionStatus.PENDING -> "Pending"
+    TransactionStatus.FAILED -> "Failed"
+    TransactionStatus.CANCELLED -> "Cancelled"
+  }
+
+private fun TransactionStatus.badgeTone(): BadgeTone =
+  when (this) {
+    TransactionStatus.COMPLETED -> BadgeTone.POSITIVE
+    TransactionStatus.PENDING -> BadgeTone.WARNING
+    TransactionStatus.FAILED -> BadgeTone.NEGATIVE
+    TransactionStatus.CANCELLED -> BadgeTone.INFO
+  }

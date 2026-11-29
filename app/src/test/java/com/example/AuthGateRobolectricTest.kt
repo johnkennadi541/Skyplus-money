@@ -87,6 +87,10 @@ class AuthGateRobolectricTest {
     composeTestRule.onNodeWithTag("profile_sign_out_button").performScrollTo().performClick()
     composeTestRule.waitForIdle()
 
+    // Sign out now asks for confirmation before it runs.
+    composeTestRule.onNodeWithTag("sign_out_confirm_button").assertIsDisplayed().performClick()
+    composeTestRule.waitForIdle()
+
     composeTestRule.onNodeWithTag("google_auth_screen").assertIsDisplayed()
     composeTestRule.onNodeWithTag("home_screen").assertDoesNotExist()
   }

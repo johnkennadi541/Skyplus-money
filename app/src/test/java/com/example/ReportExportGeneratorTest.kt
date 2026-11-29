@@ -107,7 +107,7 @@ class ReportExportGeneratorTest {
 
     assertTrue(csvExport.fileName.endsWith(".csv"))
     assertEquals("text/csv", csvExport.mimeType)
-    assertTrue(csvText.contains("SKYPLUS MONEY") || csvText.contains("July 2025"))
+    assertTrue(csvText.contains("SkyPlus Money") || csvText.contains("July 2025"))
     assertTrue(csvText.contains("Cash & Bank Assets"))
     assertTrue(csvText.contains("'=CMD_INJECTION"))
     assertFalse("UID must never appear in CSV export", csvText.contains("secret_uid_999"))
@@ -138,7 +138,7 @@ class ReportExportGeneratorTest {
     assertTrue(entries.containsKey("_rels/.rels"))
     assertTrue(entries.containsKey("word/document.xml"))
     val docXml = entries.getValue("word/document.xml")
-    assertTrue(docXml.contains("SKYPLUS MONEY"))
+    assertTrue(docXml.contains("SkyPlus Money"))
     assertTrue(docXml.contains("Net Worth"))
     assertFalse("UID must never leak in DOCX", docXml.contains("secret_uid_999"))
   }
@@ -160,7 +160,7 @@ class ReportExportGeneratorTest {
     val snapshot = buildSampleSnapshot()
     val body = exportGenerator.buildEmailSummaryBody(snapshot)
 
-    assertTrue(body.contains("SKYPLUS MONEY"))
+    assertTrue(body.contains("SkyPlus Money"))
     assertTrue(body.contains("INR Summary"))
     assertTrue(body.contains("Net Worth"))
     assertFalse(body.contains("secret_uid_999"))

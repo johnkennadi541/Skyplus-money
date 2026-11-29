@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -54,9 +53,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.core.designsystem.component.BadgeTone
-import com.example.core.designsystem.component.OceanCard
-import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 
@@ -128,13 +124,9 @@ fun GoogleAuthScreen(
       ) {
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
+          horizontalArrangement = Arrangement.End,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          OceanStatusBadge(
-            text = stringResource(R.string.auth_screen_badge),
-            tone = BadgeTone.GOLD,
-          )
           IconButton(
             onClick = onToggleTheme,
             modifier =
@@ -144,64 +136,28 @@ fun GoogleAuthScreen(
               imageVector =
                 if (extended.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
               contentDescription = stringResource(R.string.cd_toggle_theme),
-              tint = extended.gold,
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
 
-        Surface(
-          modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.large,
-          border = BorderStroke(1.dp, extended.cardBorder),
-          color = Color.Transparent,
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(vertical = OceanSpacing.xl),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(OceanSpacing.sm),
         ) {
-          Box(
-            modifier =
-              Modifier.background(
-                  Brush.linearGradient(
-                    listOf(extended.heroGradientStart, extended.heroGradientEnd)
-                  )
-                )
-                .padding(OceanSpacing.lg)
-          ) {
-            Column(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalAlignment = Alignment.CenterHorizontally,
-              verticalArrangement = Arrangement.spacedBy(OceanSpacing.sm),
-            ) {
-              Image(
-                painter = painterResource(id = R.drawable.skyplus_money_icon_1795025038411),
-                contentDescription = stringResource(R.string.cd_brand_emblem),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)),
-              )
-              Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-              )
-              Text(
-                text = stringResource(R.string.app_tagline),
-                style = MaterialTheme.typography.titleSmall,
-                color = extended.gold,
-                textAlign = TextAlign.Center,
-              )
-              Spacer(modifier = Modifier.height(OceanSpacing.xxs))
-              Text(
-                text = stringResource(R.string.auth_screen_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-              )
-              Text(
-                text = stringResource(R.string.auth_screen_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFD3E4F4),
-                textAlign = TextAlign.Center,
-              )
-            }
-          }
+          Image(
+            painter = painterResource(id = R.drawable.skyplus_money_icon_1795025038411),
+            contentDescription = stringResource(R.string.cd_brand_emblem),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)),
+          )
+          Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+          )
         }
 
         AnimatedVisibility(visible = uiState.feedbackMessageRes != null) {
@@ -247,71 +203,57 @@ fun GoogleAuthScreen(
             }
           }
         }
-
-        OceanCard {
-          Button(
-            onClick = { onContinueWithGoogle(context) },
-            enabled = !uiState.isSigningIn,
-            modifier =
-              Modifier.fillMaxWidth()
-                .height(52.dp)
-                .minimumInteractiveComponentSize()
-                .testTag("continue_with_google_button"),
-            shape = MaterialTheme.shapes.medium,
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
-              ),
-          ) {
-            if (uiState.isSigningIn) {
-              CircularProgressIndicator(
-                modifier = Modifier.size(20.dp).testTag("auth_loading_indicator"),
-                color = MaterialTheme.colorScheme.onSecondary,
-                strokeWidth = 2.dp,
-              )
-              Spacer(modifier = Modifier.width(OceanSpacing.sm))
-              Text(
-                text = stringResource(R.string.auth_signing_in),
-                style = MaterialTheme.typography.labelLarge,
-              )
-            } else {
-              Icon(
-                imageVector = Icons.Rounded.AccountCircle,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-              )
-              Spacer(modifier = Modifier.width(OceanSpacing.xs))
-              Text(
-                text = stringResource(R.string.auth_continue_with_google),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-              )
-            }
-          }
-
-          Spacer(modifier = Modifier.height(OceanSpacing.md))
-          Row(verticalAlignment = Alignment.CenterVertically) {
+        Button(
+          onClick = { onContinueWithGoogle(context) },
+          enabled = !uiState.isSigningIn,
+          modifier =
+            Modifier.fillMaxWidth()
+              .height(52.dp)
+              .minimumInteractiveComponentSize()
+              .testTag("continue_with_google_button"),
+          shape = MaterialTheme.shapes.medium,
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = MaterialTheme.colorScheme.surface,
+              contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          if (uiState.isSigningIn) {
+            CircularProgressIndicator(
+              modifier = Modifier.size(20.dp).testTag("auth_loading_indicator"),
+              color = MaterialTheme.colorScheme.onSurface,
+              strokeWidth = 2.dp,
+            )
+            Spacer(modifier = Modifier.width(OceanSpacing.sm))
+            Text(
+              text = stringResource(R.string.auth_signing_in),
+              style = MaterialTheme.typography.labelLarge,
+            )
+          } else {
             Icon(
-              imageVector = Icons.Rounded.Lock,
+              imageVector = Icons.Rounded.AccountCircle,
               contentDescription = null,
-              tint = extended.gold,
-              modifier = Modifier.size(16.dp),
+              modifier = Modifier.size(20.dp),
             )
             Spacer(modifier = Modifier.width(OceanSpacing.xs))
             Text(
-              text = stringResource(R.string.auth_facebook_upcoming),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              text = stringResource(R.string.auth_continue_with_google),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.SemiBold,
             )
           }
-          Spacer(modifier = Modifier.height(OceanSpacing.xs))
-          Text(
-            text = stringResource(R.string.auth_consent_upcoming),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
         }
+
+        Spacer(modifier = Modifier.height(OceanSpacing.md))
+
+        Text(
+          text = stringResource(R.string.auth_legal_note),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
+
       }
     }
   }
