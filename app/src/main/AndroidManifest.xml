@@ -3,6 +3,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android 13+ runtime permission for bill and EMI reminders. If denied, nothing breaks: -->
+    <!-- the reminder simply never fires. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".SkyplusMoneyApp"
         android:allowBackup="false"
