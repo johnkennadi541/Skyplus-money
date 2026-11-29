@@ -166,7 +166,7 @@ fun AccountsContent(
                     Text(
                       text = "$curr Total Balance",
                       style = MaterialTheme.typography.titleSmall,
-                      color = MaterialTheme.colorScheme.secondary,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                       text = "${accList.size} active ${if (accList.size == 1) "account" else "accounts"}",
@@ -410,7 +410,7 @@ fun AccountListItem(
           Text(
             text = account.currencyCode,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
 
