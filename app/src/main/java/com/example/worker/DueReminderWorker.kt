@@ -9,17 +9,19 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkerParameters
 import com.example.core.notifications.ReminderChannels
+import com.example.core.notifications.ReminderPlanner
 import com.example.core.notifications.ReminderPolicy
 import com.example.domain.model.AuthSessionState
 import com.example.domain.model.Loan
 import com.example.domain.model.LoanStatus
+import com.example.domain.model.Money
 import com.example.domain.repository.AuthRepository
 import com.example.domain.repository.CreditCardRepository
 import com.example.domain.repository.LoanRepository
 import com.example.domain.usecase.FormatMoneyUseCase
-import com.example.domain.model.Money
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.text.SimpleDateFormat
@@ -30,12 +32,15 @@ import java.util.TimeZone
 import kotlinx.coroutines.flow.first
 
 /**
- * Daily check for bills that are close to their due date.
+ * One bill check, run only when a due date is near.
  *
- * Quiet by design: one notification per bill, posted only inside the lead window, and the same
- * notification id is reused so a re-run on the same day replaces the previous one instead of
- * stacking. Nothing is written to the database, and a missing session or a missing permission is a
- * successful no-op rather than a failure.
+ * Quiet and cheap by design: it reads two local flows, posts at most one notification per bill, and
+ * then arms the next run for the morning the next bill enters its lead window. The same
+ * notification id is reused per bill, so a second run on the same day replaces rather than stacks.
+ *
+ * If there is no session, or the notification permission was refused, it returns success and does
+ * not re-arm: the app re-arms the chain at the next launch, which is when a change could have
+ * happened anyway.
  */
 @HiltWorker
 class DueReminderWorker @AssistedInject constructor(
@@ -44,17 +49,18 @@ class DueReminderWorker @AssistedInject constructor(
   private val authRepository: AuthRepository,
   private val creditCardRepository: CreditCardRepository,
   private val loanRepository: LoanRepository,
+  private val scheduler: DueReminderScheduler,
 ) : CoroutineWorker(appContext, params) {
 
   override suspend fun doWork(): Result {
     val session = runCatching { authRepository.observeAuthSession().first() }.getOrNull()
     val user = (session as? AuthSessionState.Authenticated)?.user ?: return Result.success()
-
     if (!canPostNotifications()) return Result.success()
 
     ReminderChannels.ensureCreated(applicationContext)
 
-    val cards = runCatching { creditCardRepository.observeCards(user.uid).first() }.getOrElse { emptyList() }
+    val cards =
+      runCatching { creditCardRepository.observeCards(user.uid).first() }.getOrElse { emptyList() }
     val loans = runCatching { loanRepository.getLoans(user.uid).first() }.getOrElse { emptyList() }
 
     val now = System.currentTimeMillis()
@@ -62,6 +68,8 @@ class DueReminderWorker @AssistedInject constructor(
     val calendar = Calendar.getInstance(zone).apply { timeInMillis = now }
     val year = calendar.get(Calendar.YEAR)
     val month0 = calendar.get(Calendar.MONTH)
+
+    val dueDates = mutableListOf<Long>()
 
     cards.filter { it.isActive }.forEach { card ->
       val dueMillis =
@@ -72,6 +80,7 @@ class DueReminderWorker @AssistedInject constructor(
           paymentDueDayOffset = card.paymentDueDayOffset,
           zone = zone,
         )
+      dueDates += dueMillis
       val daysUntil = ReminderPolicy.daysUntil(dueMillis, now, zone)
       if (ReminderPolicy.shouldRemind(daysUntil)) {
         post(
@@ -85,6 +94,7 @@ class DueReminderWorker @AssistedInject constructor(
     loans
       .filter { it.status == LoanStatus.ACTIVE && it.outstandingPrincipalMinor > 0L }
       .forEach { loan ->
+        dueDates += loan.nextDueDate
         val daysUntil = ReminderPolicy.daysUntil(loan.nextDueDate, now, zone)
         if (ReminderPolicy.shouldRemind(daysUntil)) {
           post(
@@ -94,6 +104,11 @@ class DueReminderWorker @AssistedInject constructor(
           )
         }
       }
+
+    scheduler.scheduleNext(
+      delayMillis = ReminderPlanner.nextRunDelayMillis(dueDates, now, zone),
+      policy = ExistingWorkPolicy.APPEND_OR_REPLACE,
+    )
 
     return Result.success()
   }
@@ -127,7 +142,8 @@ class DueReminderWorker @AssistedInject constructor(
         .setContentTitle(title)
         .setContentText(body)
         .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setSilent(true)
         .setAutoCancel(true)
         .build()
     runCatching { NotificationManagerCompat.from(applicationContext).notify(id, notification) }
@@ -135,8 +151,4 @@ class DueReminderWorker @AssistedInject constructor(
 
   /** Stable per bill, so the same reminder replaces itself instead of piling up. */
   private fun stableId(kind: String, entityId: String): Int = "$kind:$entityId".hashCode()
-
-  companion object {
-    const val UNIQUE_WORK_NAME = "skyplus_due_reminders"
-  }
 }
