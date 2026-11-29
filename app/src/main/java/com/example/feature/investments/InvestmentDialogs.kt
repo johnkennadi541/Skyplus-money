@@ -19,6 +19,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -158,6 +159,7 @@ fun InvestmentFormDialog(
                 }
               },
               label = { Text(category.displayName) },
+              colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer),
               modifier = Modifier.testTag("category_chip_${category.name.lowercase()}"),
             )
           }
@@ -225,6 +227,7 @@ fun InvestmentFormDialog(
                 selected = selectedCurrency == curr,
                 onClick = { selectedCurrency = curr },
                 label = { Text(curr) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer),
                 modifier = Modifier.testTag("investment_currency_chip_$curr"),
               )
             }
@@ -472,12 +475,14 @@ fun RecordTradeDialog(
             selected = tradeType == InvestmentTransactionType.BUY,
             onClick = { tradeType = InvestmentTransactionType.BUY },
             label = { Text("Buy Units") },
+            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer),
             modifier = Modifier.testTag("trade_type_buy_chip"),
           )
           FilterChip(
             selected = tradeType == InvestmentTransactionType.SELL,
             onClick = { tradeType = InvestmentTransactionType.SELL },
             label = { Text("Sell Units") },
+            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer),
             modifier = Modifier.testTag("trade_type_sell_chip"),
           )
         }
