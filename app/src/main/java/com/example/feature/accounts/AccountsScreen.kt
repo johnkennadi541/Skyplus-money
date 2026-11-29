@@ -139,7 +139,7 @@ fun AccountsContent(
       item {
         OceanSectionHeader(
           title = "Accounts & Wallets",
-          subtitle = "Multi-currency financial accounts with SQLCipher encryption",
+          subtitle = "Manage your bank accounts, cash, savings and wallets",
           modifier = Modifier.widthIn(max = 760.dp),
         )
       }
