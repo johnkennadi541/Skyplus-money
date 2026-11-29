@@ -204,13 +204,15 @@ fun InvestmentsContent(
         .testTag("investments_screen"),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    // Pinned Top Header
-    Row(
+    // Responsive header: keep the title readable and actions on their own row.
+    Column(
       modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
     ) {
-      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         IconButton(
           onClick = onNavigateBack,
           modifier = Modifier.minimumInteractiveComponentSize().testTag("investments_back_button"),
@@ -234,7 +236,11 @@ fun InvestmentsContent(
         }
       }
 
-      Row(horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xxs)) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         IconButton(
           onClick = { showSyncSettingsDialog = true },
           modifier = Modifier.minimumInteractiveComponentSize().testTag("open_market_sync_settings_button"),
