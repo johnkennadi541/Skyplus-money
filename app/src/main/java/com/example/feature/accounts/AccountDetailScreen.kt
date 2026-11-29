@@ -131,10 +131,10 @@ fun AccountDetailScreen(
               )
             }
             Spacer(modifier = Modifier.height(OceanSpacing.sm))
-            Text("Opening Balance: $formattedOpening", style = MaterialTheme.typography.bodySmall)
-            Text("Type: ${account.type.name.replace("_", " ")} • Currency: ${account.currencyCode}", style = MaterialTheme.typography.bodySmall)
-            account.institutionName?.let { Text("Institution: $it", style = MaterialTheme.typography.bodySmall) }
-            account.accountNumberLast4?.let { Text("Account Hint: ••$it", style = MaterialTheme.typography.bodySmall) }
+            Text("Opening Balance: $formattedOpening", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Type: ${account.type.name.replace("_", " ")} • Currency: ${account.currencyCode}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            account.institutionName?.let { Text("Institution: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            account.accountNumberLast4?.let { Text("Account Hint: ••$it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(modifier = Modifier.height(OceanSpacing.sm))
             Row(
               modifier = Modifier.fillMaxWidth(),
