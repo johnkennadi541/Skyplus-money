@@ -323,7 +323,7 @@ private fun CashFlowCard(uiState: HomeDashboardUiState) {
           ) {
             ChartBar(
               fraction = fractionOf(bar.incomeMinor, maxValue),
-              color = extended.accent,
+              color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.weight(1f),
             )
             ChartBar(
@@ -407,7 +407,7 @@ private fun CategoryCard(uiState: HomeDashboardUiState) {
                 Modifier.fillMaxWidth(slice.percentage / 100f)
                   .fillMaxHeight()
                   .clip(RoundedCornerShape(3.dp))
-                  .background(extended.accent)
+                   .background(MaterialTheme.colorScheme.primary)
             )
           }
         }
@@ -597,7 +597,7 @@ private fun QuickAction(
       modifier =
         Modifier.size(SkyplusIconSize.minTouchTarget)
           .clip(CircleShape)
-          .background(extended.accentContainer),
+          .background(MaterialTheme.colorScheme.primaryContainer),
       contentAlignment = Alignment.Center,
     ) {
       SkyplusIconButton(
@@ -605,7 +605,7 @@ private fun QuickAction(
         contentDescription = label,
         onClick = onClick,
         modifier = Modifier.testTag(testTag),
-        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+        tint = MaterialTheme.colorScheme.onPrimaryContainer,
       )
     }
     Spacer(modifier = Modifier.height(OceanSpacing.xxs))
