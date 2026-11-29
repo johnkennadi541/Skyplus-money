@@ -240,6 +240,7 @@ fun MoreScreen(
           message = "You will need to sign in with Google again. Your data stays on this device.",
           confirmLabel = "Sign out",
           destructive = true,
+          confirmTestTag = "sign_out_confirm_button",
           onConfirm = {
             showSignOutConfirm = false
             onSignOut()
@@ -527,6 +528,7 @@ fun ProfileScreen(
           message = "You will need to sign in with Google again. Your data stays on this device.",
           confirmLabel = "Sign out",
           destructive = true,
+          confirmTestTag = "sign_out_confirm_button",
           onConfirm = {
             showSignOutConfirm = false
             onSignOut()
