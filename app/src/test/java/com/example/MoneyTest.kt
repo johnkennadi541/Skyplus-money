@@ -25,6 +25,14 @@ class MoneyTest {
   }
 
   @Test
+  fun `formats with the device locale instead of a hardcoded one`() {
+    // The grouping itself comes from the platform's locale data (ICU on Android, CLDR on the
+    // JVM), so this asserts the locale actually used, not one platform's digit grouping.
+    val amount = Money.fromMinorUnits(14_230_000L, "INR")
+    assertEquals(formatMoney(amount, Locale.getDefault()), formatMoney(amount))
+  }
+
+  @Test
   fun `respects zero decimal currencies like JPY and three decimal currencies like KWD`() {
     val jpy = Money.fromDecimalString("1500", "JPY")
     assertEquals(0, jpy.fractionDigits)
