@@ -98,7 +98,7 @@ fun MoreScreen(
         Icon(
           imageVector = Icons.Rounded.Settings,
           contentDescription = stringResource(R.string.action_open_settings),
-          tint = MaterialTheme.colorScheme.secondary,
+          tint = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.width(OceanSpacing.sm))
         Column(modifier = Modifier.weight(1f)) {
@@ -127,7 +127,7 @@ fun MoreScreen(
         Icon(
           imageVector = Icons.Rounded.Security,
           contentDescription = stringResource(R.string.action_open_auth_status),
-          tint = MaterialTheme.colorScheme.tertiary,
+          tint = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.width(OceanSpacing.sm))
         Column(modifier = Modifier.weight(1f)) {
@@ -153,7 +153,7 @@ fun MoreScreen(
         Icon(
           imageVector = androidx.compose.material.icons.Icons.Rounded.AccountBalance,
           contentDescription = "Accounts & Wallets",
-          tint = MaterialTheme.colorScheme.secondary,
+          tint = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.width(OceanSpacing.sm))
         Column(modifier = Modifier.weight(1f)) {
@@ -449,7 +449,7 @@ fun ProfileScreen(
 
     OceanCard(onClick = onOpenSettings, modifier = Modifier.testTag("profile_settings_item")) {
       Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(imageVector = Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+        Icon(imageVector = Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(modifier = Modifier.width(OceanSpacing.sm))
         Column(modifier = Modifier.weight(1f)) {
           Text(text = stringResource(R.string.profile_settings), style = MaterialTheme.typography.titleMedium)
@@ -461,7 +461,7 @@ fun ProfileScreen(
 
     OceanCard(onClick = onOpenAuthReadiness, modifier = Modifier.testTag("profile_security_item")) {
       Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(imageVector = Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+        Icon(imageVector = Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(modifier = Modifier.width(OceanSpacing.sm))
         Column(modifier = Modifier.weight(1f)) {
           Text(text = stringResource(R.string.profile_security_settings), style = MaterialTheme.typography.titleMedium)
@@ -485,7 +485,7 @@ fun ProfileScreen(
 
     OceanCard(onClick = onOpenInvestments, modifier = Modifier.testTag("profile_investments_item")) {
       Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(imageVector = Icons.AutoMirrored.Rounded.TrendingUp, contentDescription = null, tint = OceanTheme.colors.positive)
+        Icon(imageVector = Icons.AutoMirrored.Rounded.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(modifier = Modifier.width(OceanSpacing.sm))
         Column(modifier = Modifier.weight(1f)) {
           Text(text = stringResource(R.string.investments_title), style = MaterialTheme.typography.titleMedium)
