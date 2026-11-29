@@ -309,7 +309,7 @@ fun EmiCalculatorContent(
               text = FormatMoneyUseCase().format(result.monthlyEmiMoney),
               style = OceanNumericStyle.copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize),
               fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.secondary,
+              color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.testTag("emi_monthly_result"),
             )
 
