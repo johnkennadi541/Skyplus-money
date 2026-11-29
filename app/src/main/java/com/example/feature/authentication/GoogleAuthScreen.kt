@@ -83,7 +83,7 @@ fun AuthLoadingScreen(modifier: Modifier = Modifier) {
           modifier = Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)),
         )
         CircularProgressIndicator(
-          color = extended.gold,
+          color = MaterialTheme.colorScheme.primary,
           modifier = Modifier.size(32.dp),
           strokeWidth = 3.dp,
         )
@@ -133,7 +133,7 @@ fun GoogleAuthScreen(
         ) {
           OceanStatusBadge(
             text = stringResource(R.string.auth_screen_badge),
-            tone = BadgeTone.GOLD,
+            tone = BadgeTone.INFO,
           )
           IconButton(
             onClick = onToggleTheme,
@@ -144,7 +144,7 @@ fun GoogleAuthScreen(
               imageVector =
                 if (extended.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
               contentDescription = stringResource(R.string.cd_toggle_theme),
-              tint = extended.gold,
+              tint = MaterialTheme.colorScheme.primary,
             )
           }
         }
@@ -184,7 +184,7 @@ fun GoogleAuthScreen(
               Text(
                 text = stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.titleSmall,
-                color = extended.gold,
+                color = Color(0xFFFACC15),
                 textAlign = TextAlign.Center,
               )
               Spacer(modifier = Modifier.height(OceanSpacing.xxs))
@@ -260,14 +260,14 @@ fun GoogleAuthScreen(
             shape = MaterialTheme.shapes.medium,
             colors =
               ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
               ),
           ) {
             if (uiState.isSigningIn) {
               CircularProgressIndicator(
                 modifier = Modifier.size(20.dp).testTag("auth_loading_indicator"),
-                color = MaterialTheme.colorScheme.onSecondary,
+                color = MaterialTheme.colorScheme.onPrimary,
                 strokeWidth = 2.dp,
               )
               Spacer(modifier = Modifier.width(OceanSpacing.sm))
@@ -295,7 +295,7 @@ fun GoogleAuthScreen(
             Icon(
               imageVector = Icons.Rounded.Lock,
               contentDescription = null,
-              tint = extended.gold,
+              tint = MaterialTheme.colorScheme.primary,
               modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(OceanSpacing.xs))
