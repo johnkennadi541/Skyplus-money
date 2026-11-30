@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.core.designsystem.component.BadgeTone
 import com.example.core.designsystem.component.OceanCard
+import com.example.core.designsystem.component.animatedFraction
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanSpacing
@@ -290,7 +291,7 @@ fun BudgetsContent(
             Spacer(modifier = Modifier.height(OceanSpacing.sm))
             val summaryProgress = (activeSummary.averageUtilizationPercent / 100.0).toFloat().coerceIn(0f, 1f)
             LinearProgressIndicator(
-              progress = { summaryProgress },
+              progress = { animatedFraction(summaryProgress, "budget_summary_progress") },
               modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
               color = if (activeSummary.averageUtilizationPercent >= 100.0) OceanTheme.colors.negative
               else if (activeSummary.averageUtilizationPercent >= 75.0) OceanTheme.colors.warning
@@ -577,7 +578,7 @@ private fun BudgetCard(
 
     // Progress Bar
     LinearProgressIndicator(
-      progress = { progress },
+      progress = { animatedFraction(progress, "budget_progress") },
       modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
       color = progressColor,
       trackColor = MaterialTheme.colorScheme.surfaceVariant,

@@ -34,12 +34,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import com.example.core.designsystem.component.OceanCard
+import com.example.core.designsystem.component.SkyplusFadeSlideIn
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.SkyplusIconSize
@@ -155,13 +162,22 @@ private fun ToolGroup(title: String, tools: List<ToolSpec>) {
             modifier = Modifier.padding(vertical = OceanSpacing.xs),
           )
         }
-        ToolRow(
-          icon = tool.icon,
-          title = tool.title,
-          subtitle = tool.subtitle,
-          testTag = tool.testTag,
-          onClick = tool.onClick,
-        )
+        // Each row fades up as the group appears. The delay is capped at the first six rows:
+        // staggering a long list looks like lag, not like polish.
+        var visible by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+          delay((index.coerceAtMost(6) * 40).toLong())
+          visible = true
+        }
+        SkyplusFadeSlideIn(visible = visible) {
+          ToolRow(
+            icon = tool.icon,
+            title = tool.title,
+            subtitle = tool.subtitle,
+            testTag = tool.testTag,
+            onClick = tool.onClick,
+          )
+        }
       }
     }
   }
