@@ -65,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.designsystem.component.BadgeTone
+import com.example.core.designsystem.component.AnimatedAmountText
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
@@ -402,10 +403,13 @@ fun AccountListItem(
 
       Row(verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.End) {
-          Text(
-            text = formattedBalance,
+          AnimatedAmountText(
+            amountMinor = account.currentBalanceMinor,
+            currencyCode = account.currencyCode,
             style = OceanNumericStyle,
-            color = if (account.currentBalanceMinor >= 0) OceanTheme.colors.positive else OceanTheme.colors.negative,
+            color =
+              if (account.currentBalanceMinor >= 0) OceanTheme.colors.positive
+              else OceanTheme.colors.negative,
           )
           Text(
             text = account.currencyCode,
