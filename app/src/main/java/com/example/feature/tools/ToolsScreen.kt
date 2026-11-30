@@ -84,6 +84,7 @@ fun ToolsScreen(
   onOpenCategories: () -> Unit = {},
   onOpenDepositCalculator: () -> Unit = {},
   onOpenSipCalculator: () -> Unit = {},
+  onOpenNetWorth: () -> Unit = {},
   summary: ToolsSummary = ToolsSummary(),
   modifier: Modifier = Modifier,
 ) {
@@ -146,6 +147,7 @@ fun ToolsScreen(
       query = query,
       tools =
         listOf(
+          ToolSpec(Icons.Rounded.TrendingUp, "Net worth", "What you own minus what you owe, month by month", "tools_net_worth_item", onOpenNetWorth),
           ToolSpec(Icons.Rounded.Assessment, "Reports", "Income, expense, budgets, loans and exports", "tools_reports_item", onOpenReports),
           ToolSpec(Icons.Rounded.ShowChart, "Portfolio", "Holdings, returns and price history", "tools_portfolio_item", onOpenInvestments),
           ToolSpec(Icons.Rounded.NotificationsActive, "Smart detection", "On-device transaction detection and review queue", "tools_detection_item", onOpenSmartDetection),

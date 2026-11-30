@@ -107,6 +107,8 @@ import com.example.feature.loans.LoansContent
 import com.example.feature.loans.LoansScreen
 import com.example.feature.loans.LoansViewModel
 import com.example.feature.calculators.DepositCalculatorScreen
+import com.example.feature.networth.NetWorthScreen
+import com.example.feature.networth.NetWorthViewModel
 import com.example.feature.calculators.SipCalculatorScreen
 import com.example.feature.categories.CategoriesScreen
 import com.example.feature.categories.CategoriesViewModel
@@ -171,6 +173,7 @@ fun SkyplusAuthGateRoot(
   recurringViewModel: RecurringViewModel? = null,
   categoriesViewModel: CategoriesViewModel? = null,
   toolsViewModel: ToolsViewModel? = null,
+  netWorthViewModel: NetWorthViewModel? = null,
 ) {
   if (databaseSecurityError != null) {
     DatabaseSecurityErrorScreen(
@@ -226,6 +229,7 @@ fun SkyplusAuthGateRoot(
             recurringViewModel = recurringViewModel,
             categoriesViewModel = categoriesViewModel,
             toolsViewModel = toolsViewModel,
+            netWorthViewModel = netWorthViewModel,
             modifier = modifier,
           )
         }
@@ -314,6 +318,7 @@ fun SkyplusAppShell(
   recurringViewModel: RecurringViewModel? = null,
   categoriesViewModel: CategoriesViewModel? = null,
   toolsViewModel: ToolsViewModel? = null,
+  netWorthViewModel: NetWorthViewModel? = null,
 ) {
   // Bill reminders need the notification permission; asking here means asking after sign-in.
   ReminderPermissionEffect()
@@ -508,6 +513,14 @@ fun SkyplusAppShell(
                 },
               )
             }
+            composable<SkyplusRoute.NetWorth> {
+              if (netWorthViewModel != null) {
+                NetWorthScreen(
+                  viewModel = netWorthViewModel,
+                  onNavigateBack = { navController.popBackStack() },
+                )
+              }
+            }
             composable<SkyplusRoute.SipCalculator> {
               SipCalculatorScreen(onNavigateBack = { navController.popBackStack() })
             }
@@ -557,6 +570,7 @@ fun SkyplusAppShell(
                 onOpenCategories = { navController.navigate(SkyplusRoute.Categories) },
                 onOpenDepositCalculator = { navController.navigate(SkyplusRoute.DepositCalculator) },
                 onOpenSipCalculator = { navController.navigate(SkyplusRoute.SipCalculator) },
+                onOpenNetWorth = { navController.navigate(SkyplusRoute.NetWorth) },
                 summary = toolsSummary,
               )
             }
