@@ -81,6 +81,7 @@ fun ToolsScreen(
   onOpenSavingsGoals: () -> Unit = {},
   onOpenRecurring: () -> Unit = {},
   onOpenCategories: () -> Unit = {},
+  onOpenDepositCalculator: () -> Unit = {},
   summary: ToolsSummary = ToolsSummary(),
   modifier: Modifier = Modifier,
 ) {
@@ -133,6 +134,7 @@ fun ToolsScreen(
         listOf(
           ToolSpec(Icons.Rounded.RequestQuote, "Loans", "Active loans, schedules and payments", "tools_loans_item", onOpenLoans, summary.loansLine),
           ToolSpec(Icons.Rounded.Calculate, "EMI calculator", "Work out an EMI before you borrow", "tools_emi_item", onOpenEmiCalculator),
+          ToolSpec(Icons.Rounded.Savings, "FD & RD calculator", "What a deposit grows to, before tax", "tools_deposit_item", onOpenDepositCalculator),
         ),
     )
 
