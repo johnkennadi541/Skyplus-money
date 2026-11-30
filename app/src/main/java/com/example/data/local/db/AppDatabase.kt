@@ -10,6 +10,7 @@ import com.example.data.local.db.dao.FinancialTransactionDao
 import com.example.data.local.db.dao.InvestmentDao
 import com.example.data.local.db.dao.LoanDao
 import com.example.data.local.db.dao.SavingsGoalDao
+import com.example.data.local.db.dao.RecurringTransactionDao
 import com.example.data.local.db.dao.ShoppingDao
 import com.example.data.local.db.dao.TransactionDetectionEventDao
 import com.example.data.local.db.entity.AccountMappingRuleEntity
@@ -27,6 +28,7 @@ import com.example.data.local.db.entity.ShoppingItemEntity
 import com.example.data.local.db.entity.SavingsContributionEntity
 import com.example.data.local.db.entity.SavingsGoalEntity
 import com.example.data.local.db.entity.ShoppingListEntity
+import com.example.data.local.db.entity.RecurringTransactionEntity
 import com.example.data.local.db.entity.ShoppingStorePriceEntity
 import com.example.data.local.db.entity.TransactionDetectionEventEntity
 
@@ -49,8 +51,9 @@ import com.example.data.local.db.entity.TransactionDetectionEventEntity
     ShoppingListEntity::class,
     ShoppingItemEntity::class,
     ShoppingStorePriceEntity::class,
+    RecurringTransactionEntity::class,
   ],
-  version = 9,
+  version = 10,
   exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -64,4 +67,5 @@ abstract class AppDatabase : RoomDatabase() {
   abstract fun loanDao(): LoanDao
   abstract fun investmentDao(): InvestmentDao
   abstract fun shoppingDao(): ShoppingDao
+  abstract fun recurringTransactionDao(): RecurringTransactionDao
 }

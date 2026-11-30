@@ -438,6 +438,51 @@ object DatabaseMigrations {
    * Additive only: two new tables and their indices. No existing account, transaction, budget,
    * credit-card, loan, investment or shopping row is touched.
    */
+  /**
+   * Adds the repeating transaction rules. A new table only: no existing table is touched, no column
+   * is dropped, and a database that has never seen this version simply gains an empty table.
+   */
+  val MIGRATION_9_10: Migration =
+    object : Migration(9, 10) {
+      override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+          """
+          CREATE TABLE IF NOT EXISTS recurring_transactions (
+            id TEXT NOT NULL PRIMARY KEY,
+            userId TEXT NOT NULL,
+            accountId TEXT NOT NULL,
+            type TEXT NOT NULL,
+            category TEXT NOT NULL,
+            merchantOrPayee TEXT,
+            amountMinor INTEGER NOT NULL,
+            currencyCode TEXT NOT NULL,
+            notes TEXT,
+            frequency TEXT NOT NULL,
+            dayOfMonth INTEGER NOT NULL,
+            dayOfWeek INTEGER NOT NULL,
+            nextDueMillis INTEGER NOT NULL,
+            lastPostedMillis INTEGER,
+            isActive INTEGER NOT NULL,
+            createdAt INTEGER NOT NULL,
+            updatedAt INTEGER NOT NULL
+          )
+          """.trimIndent()
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_recurring_transactions_userId " +
+            "ON recurring_transactions(userId)"
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_recurring_transactions_userId_nextDueMillis " +
+            "ON recurring_transactions(userId, nextDueMillis)"
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_recurring_transactions_userId_isActive " +
+            "ON recurring_transactions(userId, isActive)"
+        )
+      }
+    }
+
   val MIGRATION_8_9: Migration =
     object : Migration(8, 9) {
       override fun migrate(db: SupportSQLiteDatabase) {
