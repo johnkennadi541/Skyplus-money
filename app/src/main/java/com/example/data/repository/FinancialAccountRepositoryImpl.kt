@@ -73,6 +73,13 @@ class FinancialAccountRepositoryImpl @Inject constructor(
           require(existing.userId == authenticatedUserId) {
             "Account ownership verification failed"
           }
+          // Currency is immutable for every account, not only card-linked ones. Every stored
+          // amount is denominated in it, so changing it would re-denominate the entire history
+          // without touching a single number.
+          require(existing.currencyCode.equals(account.currencyCode, ignoreCase = true)) {
+            "Account currency cannot be changed: existing transactions are denominated in ${existing.currencyCode}"
+          }
+
           // A card-linked account anchors a credit card record: changing its type or currency
           // would break the card's limit, statement cycle and liability maths.
           val linkedCard = database.creditCardDao().getCardByAccountId(authenticatedUserId, account.id)

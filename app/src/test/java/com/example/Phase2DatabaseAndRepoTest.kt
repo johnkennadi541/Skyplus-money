@@ -93,6 +93,119 @@ class Phase2DatabaseAndRepoTest {
       )
   }
 
+  // --- Security guards -----------------------------------------------------
+  // Each of these asserts that a write the app must never accept is refused, and that the ledger
+  // is unchanged afterwards. They were written fresh against the current schema rather than
+  // resurrecting week-old branches.
+
+  private fun account(uid: String, id: String, currency: String = "INR") =
+    FinancialAccount(
+      id = id,
+      userId = uid,
+      name = "HDFC Salary",
+      type = AccountType.BANK,
+      currencyCode = currency,
+      currentBalanceMinor = 0L,
+      isActive = true,
+    )
+
+  @Test
+  fun `account currency cannot be changed after it exists`() = runTest {
+    val uid = "uid_currency_guard"
+    val original = account(uid, "acc_currency")
+    assertTrue(accountRepo.createAccount(uid, original).isSuccess)
+
+    val renamed = original.copy(name = "Renamed", currencyCode = "USD")
+    val result = accountRepo.updateAccount(uid, renamed)
+
+    assertTrue("changing the currency must be refused", result.isFailure)
+    val stored = accountRepo.getAccountById(uid, "acc_currency")
+    assertEquals("INR", stored?.currencyCode)
+    assertEquals("HDFC Salary", stored?.name)
+  }
+
+  @Test
+  fun `a zero or negative transaction amount is refused`() = runTest {
+    val uid = "uid_amount_guard"
+    assertTrue(accountRepo.createAccount(uid, account(uid, "acc_amount")).isSuccess)
+
+    val zero =
+      FinancialTransaction(
+        userId = uid,
+        accountId = "acc_amount",
+        type = TransactionType.EXPENSE,
+        amountMinor = 0L,
+        currencyCode = "INR",
+        category = "Food & Dining",
+        transactionDate = System.currentTimeMillis(),
+      )
+    assertTrue("a zero amount must be refused", txnRepo.recordTransaction(uid, zero).isFailure)
+
+    val negative = zero.copy(amountMinor = -500L)
+    assertTrue("a negative amount must be refused", txnRepo.recordTransaction(uid, negative).isFailure)
+
+    val balance = accountRepo.getAccountById(uid, "acc_amount")?.currentBalanceMinor
+    assertEquals("the ledger must be untouched", 0L, balance)
+  }
+
+  @Test
+  fun `a transaction in a currency the account does not hold is refused`() = runTest {
+    val uid = "uid_currency_mismatch"
+    assertTrue(accountRepo.createAccount(uid, account(uid, "acc_inr", "INR")).isSuccess)
+
+    val usd =
+      FinancialTransaction(
+        userId = uid,
+        accountId = "acc_inr",
+        type = TransactionType.EXPENSE,
+        amountMinor = 50_000L,
+        currencyCode = "USD",
+        category = "Shopping",
+        transactionDate = System.currentTimeMillis(),
+      )
+    assertTrue(
+      "a USD transaction against an INR account must be refused",
+      txnRepo.recordTransaction(uid, usd).isFailure,
+    )
+    assertEquals(0L, accountRepo.getAccountById(uid, "acc_inr")?.currentBalanceMinor)
+  }
+
+  @Test
+  fun `a linked transfer leg cannot be edited in isolation`() = runTest {
+    val uid = "uid_transfer_guard"
+    assertTrue(accountRepo.createAccount(uid, account(uid, "acc_src")).isSuccess)
+    assertTrue(accountRepo.createAccount(uid, account(uid, "acc_dst")).isSuccess)
+
+    val transfer =
+      txnRepo.recordTransfer(
+        authenticatedUserId = uid,
+        sourceTransaction =
+          FinancialTransaction(
+            userId = uid,
+            accountId = "acc_src",
+            type = TransactionType.TRANSFER_OUT,
+            amountMinor = 100_000L,
+            currencyCode = "INR",
+            category = TransactionCategories.TRANSFER_OUT_CATEGORY,
+            transactionDate = System.currentTimeMillis(),
+          ),
+        destinationAccountId = "acc_dst",
+        destinationAmountMinor = null,
+      )
+    assertTrue("the transfer itself must succeed", transfer.isSuccess)
+    val source = transfer.getOrNull()!!.first
+
+    val edited = source.copy(amountMinor = 1L)
+    val result = txnRepo.updateTransaction(uid, edited, source)
+
+    assertTrue("editing one leg of a transfer must be refused", result.isFailure)
+    assertEquals(
+      "the source balance must not move",
+      -100_000L,
+      accountRepo.getAccountById(uid, "acc_src")?.currentBalanceMinor,
+    )
+  }
+
   @After
   fun tearDown() {
     database.close()
