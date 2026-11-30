@@ -2,7 +2,10 @@ package com.example.navigation
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +65,7 @@ import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.component.SkyplusNavItem
 import com.example.core.designsystem.component.SkyplusNavigationBar
 import com.example.core.designsystem.theme.OceanTheme
+import com.example.core.designsystem.theme.SkyplusMotion
 import com.example.core.security.DatabaseSecurityException
 import com.example.domain.model.AuthSessionState
 import com.example.domain.model.AuthenticatedUser
@@ -428,8 +432,32 @@ fun SkyplusAppShell(
           NavHost(
             navController = navController,
             startDestination = SkyplusRoute.Home,
-            enterTransition = { fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium)) },
-            exitTransition = { fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) },
+            // A shared-axis slide: forward comes in from the right, back comes in from the left,
+            // so the direction of travel is visible. 260ms in, 160ms out.
+            enterTransition = {
+              slideInHorizontally(
+                initialOffsetX = { full -> full / 8 },
+                animationSpec = tween(SkyplusMotion.durationMedium, easing = SkyplusMotion.standard),
+              ) + fadeIn(tween(SkyplusMotion.durationShort))
+            },
+            exitTransition = {
+              slideOutHorizontally(
+                targetOffsetX = { full -> -full / 12 },
+                animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              ) + fadeOut(tween(SkyplusMotion.durationShort))
+            },
+            popEnterTransition = {
+              slideInHorizontally(
+                initialOffsetX = { full -> -full / 8 },
+                animationSpec = tween(SkyplusMotion.durationMedium, easing = SkyplusMotion.standard),
+              ) + fadeIn(tween(SkyplusMotion.durationShort))
+            },
+            popExitTransition = {
+              slideOutHorizontally(
+                targetOffsetX = { full -> full / 12 },
+                animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              ) + fadeOut(tween(SkyplusMotion.durationShort))
+            },
           ) {
             composable<SkyplusRoute.Home> {
               val dashboardState =

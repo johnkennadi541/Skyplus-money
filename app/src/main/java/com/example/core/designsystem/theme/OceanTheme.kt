@@ -1,6 +1,8 @@
 package com.example.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -94,15 +96,23 @@ fun SkyplusOceanTheme(
   val extendedColors = if (useDarkTheme) DarkOceanExtendedColors else LightOceanExtendedColors
   val chartPalette = if (useDarkTheme) DarkSkyplusChartPalette else LightSkyplusChartPalette
 
-  CompositionLocalProvider(
-    LocalOceanColors provides extendedColors,
-    LocalSkyplusChartPalette provides chartPalette,
-  ) {
-    MaterialTheme(
-      colorScheme = colorScheme,
-      typography = OceanTypography,
-      shapes = OceanShapes,
-      content = content,
-    )
+  // A theme switch is a change of state, not a blink. 420ms is long enough to read as a change and
+  // short enough that nobody waits for it. Crossfade follows the system "remove animations" setting.
+  Crossfade(
+    targetState = useDarkTheme,
+    animationSpec = tween(durationMillis = SkyplusMotion.durationLong, easing = SkyplusMotion.standard),
+    label = "theme_crossfade",
+  ) { _ ->
+    CompositionLocalProvider(
+      LocalOceanColors provides extendedColors,
+      LocalSkyplusChartPalette provides chartPalette,
+    ) {
+      MaterialTheme(
+        colorScheme = colorScheme,
+        typography = OceanTypography,
+        shapes = OceanShapes,
+        content = content,
+      )
+    }
   }
 }

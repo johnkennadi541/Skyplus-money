@@ -44,6 +44,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import com.example.core.designsystem.theme.SkyplusMotion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -798,10 +801,26 @@ fun AddEditTransactionBottomSheet(
       ) {
         accounts.forEach { acc ->
           val isSelected = selectedAccountId == acc.id
+          val chipColor by
+            animateColorAsState(
+              targetValue =
+                if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surface,
+              animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              label = "account_chip_color",
+            )
+          val chipBorder by
+            animateColorAsState(
+              targetValue =
+                if (isSelected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline,
+              animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              label = "account_chip_border",
+            )
           Surface(
             shape = RoundedCornerShape(8.dp),
-            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f)),
+            color = chipColor,
+            border = BorderStroke(1.dp, chipBorder),
             modifier = Modifier.clickable { selectedAccountId = acc.id },
           ) {
             Text(
@@ -822,10 +841,18 @@ fun AddEditTransactionBottomSheet(
         ) {
           accounts.filter { it.id != selectedAccountId }.forEach { acc ->
             val isSelected = destAccountId == acc.id
+            val destChipColor by
+              animateColorAsState(
+                targetValue =
+                  if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                  else MaterialTheme.colorScheme.surface,
+                animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+                label = "dest_chip_color",
+              )
             Surface(
               shape = RoundedCornerShape(8.dp),
-              color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-              border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.secondary else Color.Gray.copy(alpha = 0.4f)),
+              color = destChipColor,
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
               modifier = Modifier.clickable { destAccountId = acc.id },
             ) {
               Text(
@@ -867,8 +894,8 @@ fun AddEditTransactionBottomSheet(
             val isSelected = selectedCategory == cat
             Surface(
               shape = RoundedCornerShape(8.dp),
-              color = if (isSelected) OceanTheme.colors.gold.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface,
-              border = BorderStroke(1.dp, if (isSelected) OceanTheme.colors.gold else Color.Gray.copy(alpha = 0.4f)),
+              color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+              border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
               modifier = Modifier.clickable { selectedCategory = cat },
             ) {
               Text(
