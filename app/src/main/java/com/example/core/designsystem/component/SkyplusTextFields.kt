@@ -84,34 +84,3 @@ fun SkyplusTextField(
   )
 }
 
-/** Search input with a leading search icon and a clear button that only appears when needed. */
-@Composable
-fun SkyplusSearchField(
-  value: String,
-  onValueChange: (String) -> Unit,
-  modifier: Modifier = Modifier,
-  placeholder: String = "Search",
-  enabled: Boolean = true,
-) {
-  SkyplusTextField(
-    value = value,
-    onValueChange = onValueChange,
-    modifier = modifier,
-    placeholder = placeholder,
-    enabled = enabled,
-    leadingIcon = Icons.Outlined.Search,
-    imeAction = ImeAction.Search,
-    trailingContent =
-      if (value.isNotEmpty()) {
-        {
-          SkyplusIconButton(
-            icon = Icons.Outlined.Close,
-            contentDescription = "Clear search",
-            onClick = { onValueChange("") },
-          )
-        }
-      } else {
-        null
-      },
-  )
-}

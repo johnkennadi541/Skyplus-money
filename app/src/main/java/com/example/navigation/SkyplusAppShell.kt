@@ -39,6 +39,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.feature.tools.ToolsViewModel
+import com.example.feature.tools.ToolsSummary
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -165,6 +168,7 @@ fun SkyplusAuthGateRoot(
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
   recurringViewModel: RecurringViewModel? = null,
   categoriesViewModel: CategoriesViewModel? = null,
+  toolsViewModel: ToolsViewModel? = null,
 ) {
   if (databaseSecurityError != null) {
     DatabaseSecurityErrorScreen(
@@ -219,6 +223,7 @@ fun SkyplusAuthGateRoot(
             savingsGoalsViewModel = savingsGoalsViewModel,
             recurringViewModel = recurringViewModel,
             categoriesViewModel = categoriesViewModel,
+            toolsViewModel = toolsViewModel,
             modifier = modifier,
           )
         }
@@ -306,9 +311,13 @@ fun SkyplusAppShell(
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
   recurringViewModel: RecurringViewModel? = null,
   categoriesViewModel: CategoriesViewModel? = null,
+  toolsViewModel: ToolsViewModel? = null,
 ) {
   // Bill reminders need the notification permission; asking here means asking after sign-in.
   ReminderPermissionEffect()
+
+  val toolsSummary by
+    (toolsViewModel?.summary ?: MutableStateFlow(ToolsSummary())).collectAsStateWithLifecycle()
 
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = backStackEntry?.destination
@@ -538,6 +547,7 @@ fun SkyplusAppShell(
                 onOpenSavingsGoals = { navController.navigate(SkyplusRoute.SavingsGoals) },
                 onOpenRecurring = { navController.navigate(SkyplusRoute.Recurring) },
                 onOpenCategories = { navController.navigate(SkyplusRoute.Categories) },
+                summary = toolsSummary,
               )
             }
             composable<SkyplusRoute.Transactions> {
