@@ -105,6 +105,7 @@ class Phase2DatabaseAndRepoTest {
       name = "HDFC Salary",
       type = AccountType.BANK,
       currencyCode = currency,
+      initialBalanceMinor = 0L,
       currentBalanceMinor = 0L,
       isActive = true,
     )
@@ -139,10 +140,10 @@ class Phase2DatabaseAndRepoTest {
         category = "Food & Dining",
         transactionDate = System.currentTimeMillis(),
       )
-    assertTrue("a zero amount must be refused", txnRepo.recordTransaction(uid, zero).isFailure)
+    assertTrue("a zero amount must be refused", txnRepo.recordGeneralTransaction(uid, zero).isFailure)
 
     val negative = zero.copy(amountMinor = -500L)
-    assertTrue("a negative amount must be refused", txnRepo.recordTransaction(uid, negative).isFailure)
+    assertTrue("a negative amount must be refused", txnRepo.recordGeneralTransaction(uid, negative).isFailure)
 
     val balance = accountRepo.getAccountById(uid, "acc_amount")?.currentBalanceMinor
     assertEquals("the ledger must be untouched", 0L, balance)
@@ -165,7 +166,7 @@ class Phase2DatabaseAndRepoTest {
       )
     assertTrue(
       "a USD transaction against an INR account must be refused",
-      txnRepo.recordTransaction(uid, usd).isFailure,
+      txnRepo.recordGeneralTransaction(uid, usd).isFailure,
     )
     assertEquals(0L, accountRepo.getAccountById(uid, "acc_inr")?.currentBalanceMinor)
   }
@@ -183,7 +184,7 @@ class Phase2DatabaseAndRepoTest {
           FinancialTransaction(
             userId = uid,
             accountId = "acc_src",
-            type = TransactionType.TRANSFER_OUT,
+            type = TransactionType.TRANSFER,
             amountMinor = 100_000L,
             currencyCode = "INR",
             category = TransactionCategories.TRANSFER_OUT_CATEGORY,
