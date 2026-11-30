@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PieChart
@@ -75,6 +76,7 @@ fun ToolsScreen(
   onOpenSettings: () -> Unit,
   onOpenCards: () -> Unit = {},
   onOpenSavingsGoals: () -> Unit = {},
+  onOpenRecurring: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -101,6 +103,7 @@ fun ToolsScreen(
           ToolSpec(Icons.Rounded.CreditCard, "Credit cards", "Limits, outstanding balances and utilisation", "tools_cards_item", onOpenCards),
           ToolSpec(Icons.Rounded.Savings, "Savings goals", "Targets, contributions and progress", "tools_savings_goals_item", onOpenSavingsGoals),
           ToolSpec(Icons.Rounded.ShoppingCart, "Shopping list", "Plan a purchase and track the actual spend", "tools_shopping_item", onOpenShoppingList),
+          ToolSpec(Icons.Rounded.EventRepeat, "Repeating entries", "Rent, salary and subscriptions that post themselves", "tools_recurring_item", onOpenRecurring),
         ),
     )
 
