@@ -345,6 +345,7 @@ private fun GoalCard(
             currencyCode = currency,
             style = MaterialTheme.typography.headlineSmall,
             color = extended.positive,
+            modifier = Modifier.testTag("goal_saved_${summary.goal.id}"),
             label = "goal_saved",
           )
         } else {
