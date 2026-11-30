@@ -106,6 +106,8 @@ import com.example.feature.loans.LoanDetailScreen
 import com.example.feature.loans.LoansContent
 import com.example.feature.loans.LoansScreen
 import com.example.feature.loans.LoansViewModel
+import com.example.feature.calculators.DepositCalculatorScreen
+import com.example.feature.calculators.SipCalculatorScreen
 import com.example.feature.categories.CategoriesScreen
 import com.example.feature.categories.CategoriesViewModel
 import com.example.feature.recurring.RecurringScreen
@@ -506,6 +508,12 @@ fun SkyplusAppShell(
                 },
               )
             }
+            composable<SkyplusRoute.SipCalculator> {
+              SipCalculatorScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable<SkyplusRoute.DepositCalculator> {
+              DepositCalculatorScreen(onNavigateBack = { navController.popBackStack() })
+            }
             composable<SkyplusRoute.Categories> {
               if (categoriesViewModel != null) {
                 CategoriesScreen(
@@ -547,6 +555,8 @@ fun SkyplusAppShell(
                 onOpenSavingsGoals = { navController.navigate(SkyplusRoute.SavingsGoals) },
                 onOpenRecurring = { navController.navigate(SkyplusRoute.Recurring) },
                 onOpenCategories = { navController.navigate(SkyplusRoute.Categories) },
+                onOpenDepositCalculator = { navController.navigate(SkyplusRoute.DepositCalculator) },
+                onOpenSipCalculator = { navController.navigate(SkyplusRoute.SipCalculator) },
                 summary = toolsSummary,
               )
             }

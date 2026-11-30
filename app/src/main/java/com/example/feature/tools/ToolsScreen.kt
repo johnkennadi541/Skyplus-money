@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.RequestQuote
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material3.HorizontalDivider
@@ -81,6 +82,8 @@ fun ToolsScreen(
   onOpenSavingsGoals: () -> Unit = {},
   onOpenRecurring: () -> Unit = {},
   onOpenCategories: () -> Unit = {},
+  onOpenDepositCalculator: () -> Unit = {},
+  onOpenSipCalculator: () -> Unit = {},
   summary: ToolsSummary = ToolsSummary(),
   modifier: Modifier = Modifier,
 ) {
@@ -133,6 +136,8 @@ fun ToolsScreen(
         listOf(
           ToolSpec(Icons.Rounded.RequestQuote, "Loans", "Active loans, schedules and payments", "tools_loans_item", onOpenLoans, summary.loansLine),
           ToolSpec(Icons.Rounded.Calculate, "EMI calculator", "Work out an EMI before you borrow", "tools_emi_item", onOpenEmiCalculator),
+          ToolSpec(Icons.Rounded.Savings, "FD & RD calculator", "What a deposit grows to, before tax", "tools_deposit_item", onOpenDepositCalculator),
+          ToolSpec(Icons.Rounded.TrendingUp, "SIP Calculator", "What a monthly investment could become", "tools_sip_item", onOpenSipCalculator),
         ),
     )
 
