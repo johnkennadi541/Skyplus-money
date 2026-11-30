@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -54,6 +55,7 @@ import com.example.core.designsystem.component.BadgeTone
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanNumericStyle
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.EmiPrefillDraft
@@ -454,10 +456,11 @@ fun LoansContent(
           }
         }
       } else {
-        items(filteredLoans, key = { it.id }) { loan ->
+        itemsIndexed(filteredLoans, key = { _, loan -> loan.id }) { index, loan ->
           LoanSummaryCard(
             loan = loan,
             onClick = { onOpenLoanDetail(loan.id) },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
       }
@@ -492,6 +495,7 @@ fun LoansContent(
 private fun LoanSummaryCard(
   loan: Loan,
   onClick: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
   val statusTone =
@@ -511,7 +515,7 @@ private fun LoanSummaryCard(
 
   OceanCard(
     onClick = onClick,
-    modifier = Modifier.testTag("loan_card_${loan.id}"),
+    modifier = modifier.testTag("loan_card_${loan.id}"),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
