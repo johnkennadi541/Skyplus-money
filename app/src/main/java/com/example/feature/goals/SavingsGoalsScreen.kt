@@ -48,6 +48,7 @@ import com.example.core.designsystem.component.SkyplusSkeletonCard
 import com.example.core.designsystem.component.SkyplusPrimaryButton
 import com.example.core.designsystem.component.SkyplusTertiaryButton
 import com.example.core.designsystem.component.SkyplusTextField
+import com.example.core.designsystem.component.AnimatedAmountText
 import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
@@ -336,13 +337,25 @@ private fun GoalCard(
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-          text = savedText,
-          style = MaterialTheme.typography.headlineSmall,
-          fontWeight = FontWeight.Bold,
-          color = extended.positive,
+        // Counts up on entry. A stored currency the app does not support falls back to the plain
+        // text, because animating a number we cannot format would hide the data problem.
+        if (supported) {
+          AnimatedAmountText(
+            amountMinor = summary.savedMinor,
+            currencyCode = currency,
+            style = MaterialTheme.typography.headlineSmall,
+            color = extended.positive,
+            label = "goal_saved",
+          )
+        } else {
+          Text(
+            text = savedText,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = extended.positive,
           modifier = Modifier.testTag("goal_saved_${summary.goal.id}"),
-        )
+          )
+        }
       }
       Column(horizontalAlignment = Alignment.End) {
         Text(

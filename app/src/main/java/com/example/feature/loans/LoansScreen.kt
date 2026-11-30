@@ -55,6 +55,7 @@ import com.example.core.designsystem.component.BadgeTone
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanNumericStyle
+import com.example.core.designsystem.component.AnimatedAmountText
 import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
@@ -549,12 +550,12 @@ private fun LoanSummaryCard(
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-          text =
-            FormatMoneyUseCase()
-              .format(Money.fromMinorUnits(loan.outstandingPrincipalMinor, loan.currencyCode)),
+        AnimatedAmountText(
+          amountMinor = loan.outstandingPrincipalMinor,
+          currencyCode = loan.currencyCode,
           style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface,
+          label = "loan_outstanding",
         )
       }
       Column(horizontalAlignment = Alignment.End) {
