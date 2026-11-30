@@ -1,6 +1,10 @@
 package com.example.feature.dashboard
 
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.example.widget.WidgetSnapshotStore
+import com.example.widget.BalanceWidgetProvider
+import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.DashboardLayoutPreferencesDataSource
 import com.example.domain.model.AuthSessionState
@@ -35,6 +39,7 @@ import kotlinx.coroutines.launch
 class HomeDashboardViewModel
 @Inject
 constructor(
+  @ApplicationContext private val appContext: android.content.Context,
   private val authRepository: AuthRepository,
   private val observeFinancialReportsUseCase: ObserveFinancialReportsUseCase,
   calculationEngine: ReportsCalculationEngine,
@@ -83,6 +88,15 @@ constructor(
             )
               .copy(cards = layout.order, hiddenCards = layout.hidden)
           }
+        }
+      }
+      .onEach { state ->
+        // The widget cannot read the database, so the figure is pushed to it from here — the one
+        // place that already knows the balance. Nothing is scheduled; this runs only when the
+        // dashboard data actually changes.
+        if (!state.isLoading && !state.hasError) {
+          WidgetSnapshotStore.write(appContext, state.totalBalanceText, state.netWorthText)
+          BalanceWidgetProvider.refresh(appContext)
         }
       }
       .catch { emit(HomeDashboardUiState(isLoading = false, hasError = true)) }

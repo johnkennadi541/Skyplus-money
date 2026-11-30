@@ -115,4 +115,5 @@
     <string name="shopping_subtitle">Multi-list budgeting, purchase tracking &amp; store price compare</string>
     <string name="shopping_empty_title">No Shopping Lists Yet</string>
     <string name="shopping_empty_body">Create dedicated shopping lists with optional budgets, track estimated vs actual spending, and manually compare store prices.</string>
+    <string name="widget_description">Balance at a glance, and one tap to add an expense</string>
 </resources>
