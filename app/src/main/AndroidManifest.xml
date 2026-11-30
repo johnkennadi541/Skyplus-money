@@ -7,6 +7,12 @@
     <!-- the reminder simply never fires. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Facebook sign-in. Auto-init and automatic event logging are disabled on purpose: this is a
+         finance app, and the SDK's default collection cannot be justified in a privacy policy. -->
+    <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false" />
+    <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false" />
+    <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="false" />
+
     <application
         android:name=".SkyplusMoneyApp"
         android:allowBackup="false"

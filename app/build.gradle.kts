@@ -74,6 +74,10 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
+    // Facebook App ID comes from gradle.properties or -PfacebookAppId=...; blank means the
+    // Facebook button stays hidden and the SDK is never initialised.
+    val facebookAppId = (project.findProperty("facebookAppId") as String?) ?: ""
+    buildConfigField("String", "FACEBOOK_APP_ID", "\"$facebookAppId\"")
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
@@ -109,6 +113,7 @@ dependencies {
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.biometric)
+  implementation(libs.facebook.login)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.datastore.preferences)
