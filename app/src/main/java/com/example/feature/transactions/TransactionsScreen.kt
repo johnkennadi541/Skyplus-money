@@ -414,8 +414,8 @@ fun TransactionsContent(
           .align(Alignment.BottomEnd)
           .padding(OceanSpacing.lg)
           .testTag("add_transaction_fab"),
-      containerColor = OceanTheme.colors.gold,
-      contentColor = Color.Black,
+      containerColor = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
       Icon(imageVector = Icons.Rounded.Add, contentDescription = "Add Transaction")
     }
@@ -964,7 +964,7 @@ fun AddEditTransactionBottomSheet(
             selectedAccountId.isNotBlank() &&
             (!isCrossCurrencyTransfer || destAmountText.isNotBlank()),
         modifier = Modifier.fillMaxWidth().testTag("save_transaction_button"),
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
       ) {
         Text(if (isEditing) "Update Transaction" else "Save Transaction", fontWeight = FontWeight.Bold)
       }

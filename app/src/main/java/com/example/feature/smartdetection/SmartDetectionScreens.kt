@@ -198,7 +198,7 @@ fun SmartDetectionSettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xs)) {
               Button(
                 onClick = { viewModel.openNotificationSettings() },
-                colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 modifier = Modifier.weight(1f).testTag("enable_notification_access_button"),
               ) {
                 Text("Grant Access")
@@ -484,7 +484,7 @@ fun NotificationAccessSetupScreen(
 
       Button(
         onClick = { viewModel.openNotificationSettings() },
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.fillMaxWidth().testTag("open_system_notification_settings_btn"),
       ) {
         Text(if (isPermGranted) "Manage Android Notification Settings" else "Enable Notification Access in Settings")
@@ -557,7 +557,7 @@ fun SmsPolicyStatusScreen(
 
       Button(
         onClick = onOpenNotificationSetup,
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text("Use Notification Detection Instead")
@@ -721,7 +721,7 @@ fun ReviewQueueItemCard(
       Spacer(modifier = Modifier.width(OceanSpacing.xs))
       Button(
         onClick = onApprove,
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.testTag("approve_review_${item.id}"),
       ) {
         Text("Review & Correct")
@@ -903,7 +903,7 @@ fun AccountMappingScreen(
     floatingActionButton = {
       Button(
         onClick = { isAddDialogOpen = true },
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.testTag("add_mapping_rule_button"),
       ) {
         Text("+ Add Mapping Rule")
