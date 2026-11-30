@@ -94,6 +94,12 @@ abstract class DataModule {
 
   @Binds
   @Singleton
+  abstract fun bindNetWorthRepository(
+    impl: com.example.data.repository.NetWorthRepositoryImpl
+  ): com.example.domain.repository.NetWorthRepository
+
+  @Binds
+  @Singleton
   abstract fun bindShoppingRepository(
     impl: com.example.data.repository.ShoppingRepositoryImpl
   ): com.example.domain.repository.ShoppingRepository

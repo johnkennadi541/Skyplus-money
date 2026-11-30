@@ -15,6 +15,7 @@ import com.example.data.local.db.DatabaseMigrations
 import com.example.data.local.db.dao.AccountMappingRuleDao
 import com.example.data.local.db.dao.BudgetDao
 import com.example.data.local.db.dao.CategoryDao
+import com.example.data.local.db.dao.NetWorthSnapshotDao
 import com.example.data.local.db.dao.CreditCardDao
 import com.example.data.local.db.dao.FinancialAccountDao
 import com.example.data.local.db.dao.FinancialTransactionDao
@@ -218,4 +219,8 @@ object DatabaseModule {
 
   @Provides
   fun provideCategoryDao(database: AppDatabase): CategoryDao = database.categoryDao()
+
+  @Provides
+  fun provideNetWorthSnapshotDao(database: AppDatabase): NetWorthSnapshotDao =
+    database.netWorthSnapshotDao()
 }

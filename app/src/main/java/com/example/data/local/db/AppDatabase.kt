@@ -6,6 +6,7 @@ import com.example.data.local.db.dao.AccountMappingRuleDao
 import com.example.data.local.db.dao.BudgetDao
 import com.example.data.local.db.dao.CreditCardDao
 import com.example.data.local.db.dao.CategoryDao
+import com.example.data.local.db.dao.NetWorthSnapshotDao
 import com.example.data.local.db.dao.FinancialAccountDao
 import com.example.data.local.db.dao.FinancialTransactionDao
 import com.example.data.local.db.dao.InvestmentDao
@@ -19,6 +20,7 @@ import com.example.data.local.db.entity.BudgetEntity
 import com.example.data.local.db.entity.CreditCardEntity
 import com.example.data.local.db.entity.BudgetPeriodEntity
 import com.example.data.local.db.entity.CategoryEntity
+import com.example.data.local.db.entity.NetWorthSnapshotEntity
 import com.example.data.local.db.entity.FinancialAccountEntity
 import com.example.data.local.db.entity.FinancialTransactionEntity
 import com.example.data.local.db.entity.InvestmentHoldingEntity
@@ -55,6 +57,7 @@ import com.example.data.local.db.entity.TransactionDetectionEventEntity
     ShoppingStorePriceEntity::class,
     RecurringTransactionEntity::class,
     CategoryEntity::class,
+    NetWorthSnapshotEntity::class,
   ],
   version = DatabaseMigrations.SCHEMA_VERSION,
   exportSchema = false,
@@ -72,4 +75,5 @@ abstract class AppDatabase : RoomDatabase() {
   abstract fun shoppingDao(): ShoppingDao
   abstract fun recurringTransactionDao(): RecurringTransactionDao
   abstract fun categoryDao(): CategoryDao
+  abstract fun netWorthSnapshotDao(): NetWorthSnapshotDao
 }
