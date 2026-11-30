@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -12,13 +14,16 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
+import com.example.core.designsystem.theme.SkyplusMotion
 import com.example.core.designsystem.theme.SkyplusIconSize
 
 /**
@@ -56,6 +61,14 @@ fun SkyplusNavigationBar(
   ) {
     items.forEachIndexed { index, item ->
       val selected = index == selectedIndex
+      // A short, small scale on the selected icon: enough to feel the tap land, short enough that
+      // it never delays the navigation itself.
+      val iconScale by
+        animateFloatAsState(
+          targetValue = if (selected) 1.14f else 1f,
+          animationSpec = tween(durationMillis = SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+          label = "nav_icon_scale",
+        )
       NavigationBarItem(
         selected = selected,
         onClick = { onSelect(index) },
@@ -64,7 +77,11 @@ fun SkyplusNavigationBar(
           Icon(
             imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
             contentDescription = item.label,
-            modifier = Modifier.size(SkyplusIconSize.md),
+            modifier =
+              Modifier.size(SkyplusIconSize.md).graphicsLayer {
+                scaleX = iconScale
+                scaleY = iconScale
+              },
           )
         },
         label = {

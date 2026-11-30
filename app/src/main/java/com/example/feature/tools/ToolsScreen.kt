@@ -1,7 +1,9 @@
 package com.example.feature.tools
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,19 +14,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.RequestQuote
 import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.List
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,15 +42,18 @@ import androidx.compose.ui.unit.dp
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.theme.OceanSpacing
-import com.example.core.designsystem.theme.OceanTheme
 import com.example.core.designsystem.theme.SkyplusIconSize
 
 /**
  * Tools hub.
  *
- * Stage 2 moves the secondary modules (accounts, budgets, shopping, detection, settings) behind a
- * single Tools tab so the bottom bar can carry the six primary sections. Every entry opens a real,
- * already implemented screen — nothing here is a placeholder.
+ * Every secondary module lives here so the bottom bar can carry the five primary sections. Each
+ * entry opens a real, already implemented screen — nothing here is a placeholder.
+ *
+ * Each row has its own icon, a tinted icon plate, and a divider between rows, so a list of eleven
+ * destinations reads as a list rather than as a wall of text. The icons are chosen to be
+ * distinguishable at a glance: a bank for accounts, a quote for loans, a line chart for the
+ * portfolio, a bell for detection. Two rows sharing an icon is a defect, not a style.
  */
 @Composable
 fun ToolsScreen(
@@ -77,101 +85,60 @@ fun ToolsScreen(
       subtitle = "Everything that is not on the main tabs lives here.",
     )
 
-    ToolGroup(title = "Money") {
-      ToolRow(
-        icon = Icons.Rounded.AccountBalanceWallet,
-        title = "Accounts",
-        subtitle = "Bank, cash, wallet and card balances",
-        testTag = "tools_accounts_item",
-        onClick = onOpenAccounts,
-      )
-      ToolRow(
-        icon = Icons.Rounded.PieChart,
-        title = "Budgets",
-        subtitle = "Monthly limits and spending alerts",
-        testTag = "tools_budgets_item",
-        onClick = onOpenBudgets,
-      )
-      ToolRow(
-        icon = Icons.Rounded.CreditCard,
-        title = "Credit cards",
-        subtitle = "Limits, outstanding balances and utilisation",
-        testTag = "tools_cards_item",
-        onClick = onOpenCards,
-      )
-      ToolRow(
-        icon = Icons.Rounded.Savings,
-        title = "Savings goals",
-        subtitle = "Targets, contributions and progress",
-        testTag = "tools_savings_goals_item",
-        onClick = onOpenSavingsGoals,
-      )
-      ToolRow(
-        icon = Icons.Rounded.ShoppingCart,
-        title = "Shopping list",
-        subtitle = "Plan a purchase and track the actual spend",
-        testTag = "tools_shopping_item",
-        onClick = onOpenShoppingList,
-      )
-    }
+    ToolGroup(
+      title = "Money",
+      tools =
+        listOf(
+          ToolSpec(Icons.Rounded.AccountBalance, "Accounts", "Bank, cash, wallet and card balances", "tools_accounts_item", onOpenAccounts),
+          ToolSpec(Icons.Rounded.PieChart, "Budgets", "Monthly limits and spending alerts", "tools_budgets_item", onOpenBudgets),
+          ToolSpec(Icons.Rounded.CreditCard, "Credit cards", "Limits, outstanding balances and utilisation", "tools_cards_item", onOpenCards),
+          ToolSpec(Icons.Rounded.Savings, "Savings goals", "Targets, contributions and progress", "tools_savings_goals_item", onOpenSavingsGoals),
+          ToolSpec(Icons.Rounded.ShoppingCart, "Shopping list", "Plan a purchase and track the actual spend", "tools_shopping_item", onOpenShoppingList),
+        ),
+    )
 
-    ToolGroup(title = "Loans and planning") {
-      ToolRow(
-        icon = Icons.Rounded.List,
-        title = "Loans",
-        subtitle = "Active loans, schedules and payments",
-        testTag = "tools_loans_item",
-        onClick = onOpenLoans,
-      )
-      ToolRow(
-        icon = Icons.Rounded.Calculate,
-        title = "EMI calculator",
-        subtitle = "Work out an EMI before you borrow",
-        testTag = "tools_emi_item",
-        onClick = onOpenEmiCalculator,
-      )
-    }
+    ToolGroup(
+      title = "Loans and planning",
+      tools =
+        listOf(
+          ToolSpec(Icons.Rounded.RequestQuote, "Loans", "Active loans, schedules and payments", "tools_loans_item", onOpenLoans),
+          ToolSpec(Icons.Rounded.Calculate, "EMI calculator", "Work out an EMI before you borrow", "tools_emi_item", onOpenEmiCalculator),
+        ),
+    )
 
-    ToolGroup(title = "Insight") {
-      ToolRow(
-        icon = Icons.Rounded.Assessment,
-        title = "Reports",
-        subtitle = "Income, expense, budgets, loans and exports",
-        testTag = "tools_reports_item",
-        onClick = onOpenReports,
-      )
-      ToolRow(
-        icon = Icons.Rounded.PieChart,
-        title = "Portfolio",
-        subtitle = "Holdings, returns and price history",
-        testTag = "tools_portfolio_item",
-        onClick = onOpenInvestments,
-      )
-      ToolRow(
-        icon = Icons.Rounded.Search,
-        title = "Smart detection",
-        subtitle = "On-device transaction detection and review queue",
-        testTag = "tools_detection_item",
-        onClick = onOpenSmartDetection,
-      )
-    }
+    ToolGroup(
+      title = "Insight",
+      tools =
+        listOf(
+          ToolSpec(Icons.Rounded.Assessment, "Reports", "Income, expense, budgets, loans and exports", "tools_reports_item", onOpenReports),
+          ToolSpec(Icons.Rounded.ShowChart, "Portfolio", "Holdings, returns and price history", "tools_portfolio_item", onOpenInvestments),
+          ToolSpec(Icons.Rounded.NotificationsActive, "Smart detection", "On-device transaction detection and review queue", "tools_detection_item", onOpenSmartDetection),
+        ),
+    )
 
-    ToolGroup(title = "App") {
-      ToolRow(
-        icon = Icons.Rounded.Settings,
-        title = "Settings",
-        subtitle = "Theme, legal and account preferences",
-        testTag = "tools_settings_item",
-        onClick = onOpenSettings,
-      )
-    }
+    ToolGroup(
+      title = "App",
+      tools =
+        listOf(
+          ToolSpec(Icons.Rounded.Settings, "Settings", "Theme, legal and account preferences", "tools_settings_item", onOpenSettings),
+        ),
+    )
 
     Spacer(modifier = Modifier.height(OceanSpacing.lg))
   }
 }
 
+/** One destination in a group. */
+private data class ToolSpec(
+  val icon: ImageVector,
+  val title: String,
+  val subtitle: String,
+  val testTag: String,
+  val onClick: () -> Unit,
+)
+
 @Composable
-private fun ToolGroup(title: String, content: @Composable () -> Unit) {
+private fun ToolGroup(title: String, tools: List<ToolSpec>) {
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
       text = title,
@@ -179,7 +146,24 @@ private fun ToolGroup(title: String, content: @Composable () -> Unit) {
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(bottom = OceanSpacing.xs),
     )
-    OceanCard { content() }
+    OceanCard {
+      tools.forEachIndexed { index, tool ->
+        if (index > 0) {
+          HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            thickness = 0.5.dp,
+            modifier = Modifier.padding(vertical = OceanSpacing.xs),
+          )
+        }
+        ToolRow(
+          icon = tool.icon,
+          title = tool.title,
+          subtitle = tool.subtitle,
+          testTag = tool.testTag,
+          onClick = tool.onClick,
+        )
+      }
+    }
   }
 }
 
@@ -191,18 +175,28 @@ private fun ToolRow(
   testTag: String,
   onClick: () -> Unit,
 ) {
-  val extended = OceanTheme.colors
   Row(
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).testTag(testTag),
+    modifier =
+      Modifier.fillMaxWidth()
+        .clickable(onClick = onClick)
+        .padding(vertical = OceanSpacing.xs)
+        .testTag(testTag),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(OceanSpacing.sm),
   ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      tint = extended.accent,
-      modifier = Modifier.size(SkyplusIconSize.md),
-    )
+    Box(
+      modifier =
+        Modifier.size(36.dp)
+          .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(SkyplusIconSize.sm),
+      )
+    }
     Column(modifier = Modifier.weight(1f)) {
       Text(
         text = title,
