@@ -15,6 +15,10 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
+    // Facebook App ID comes from gradle.properties or -PfacebookAppId=...; blank means the
+    // Facebook button stays hidden and the SDK is never initialised.
+    val facebookAppId = (project.findProperty("facebookAppId") as String?) ?: ""
+    buildConfigField("String", "FACEBOOK_APP_ID", "\"$facebookAppId\"")
     applicationId = "com.skyplus.money"
     minSdk = 24
     targetSdk = 36
@@ -74,10 +78,6 @@ android {
   buildFeatures {
     compose = true
     buildConfig = true
-    // Facebook App ID comes from gradle.properties or -PfacebookAppId=...; blank means the
-    // Facebook button stays hidden and the SDK is never initialised.
-    val facebookAppId = (project.findProperty("facebookAppId") as String?) ?: ""
-    buildConfigField("String", "FACEBOOK_APP_ID", "\"$facebookAppId\"")
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
