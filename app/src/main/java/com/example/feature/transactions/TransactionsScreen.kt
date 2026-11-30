@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Search
@@ -190,6 +191,7 @@ fun TransactionsContent(
   var selectedTransactionForDetails by remember { mutableStateOf<FinancialTransaction?>(null) }
   var transactionToDelete by remember { mutableStateOf<FinancialTransaction?>(null) }
   var showDateRangePicker by remember { mutableStateOf(false) }
+  var showAmountRange by remember { mutableStateOf(false) }
 
   LaunchedEffect(userMessage) {
     userMessage?.let {
@@ -273,9 +275,11 @@ fun TransactionsContent(
         )
       }
 
-      // Amount range. Two fields rather than a slider: a slider cannot express "exactly 4,999"
-      // and cannot be typed into, and this is a filter people know the number for.
-      item {
+      // Amount range, shown only when the Amount chip is on. Two fields rather than a slider: a
+      // slider cannot express an exact number and cannot be typed into. Hidden by default so the
+      // list keeps its room until the user asks for a filter.
+      if (showAmountRange) {
+        item {
         var minText by remember { mutableStateOf("") }
         var maxText by remember { mutableStateOf("") }
         Row(
@@ -310,6 +314,7 @@ fun TransactionsContent(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.weight(1f).testTag("transactions_max_amount_input"),
           )
+          }
         }
       }
 
@@ -339,6 +344,13 @@ fun TransactionsContent(
             onClick = { showDateRangePicker = true },
             leadingIcon = { Icon(Icons.Rounded.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp)) },
             label = { Text("Date Range") },
+          )
+          FilterChip(
+            selected = showAmountRange || filterState.hasAmountRange,
+            onClick = { showAmountRange = !showAmountRange },
+            leadingIcon = { Icon(Icons.Rounded.Payments, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            label = { Text("Amount") },
+            modifier = Modifier.testTag("transactions_amount_chip"),
           )
         }
       }
