@@ -12,6 +12,11 @@ import com.example.domain.model.Money
 import com.example.domain.model.TransactionDetectionEvent
 import com.example.domain.model.TransactionType
 import com.example.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.map
+import com.example.domain.model.TransactionCategories
+import com.example.domain.repository.CategoryRepository
 import com.example.domain.usecase.ApproveReviewItemUseCase
 import com.example.domain.usecase.DetectionSettingsUseCases
 import com.example.domain.usecase.DismissReviewItemUseCase
@@ -45,7 +50,28 @@ class SmartDetectionViewModel @Inject constructor(
   private val dismissReviewItemUseCase: DismissReviewItemUseCase,
   private val settingsUseCases: DetectionSettingsUseCases,
   private val getAccountsUseCase: GetAccountsUseCase,
+  private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
+
+  /** Category names the user owns, so a correction can use a category they added. */
+  val expenseCategoryNames: StateFlow<List<String>> = categoryNames(TransactionType.EXPENSE)
+
+  val incomeCategoryNames: StateFlow<List<String>> = categoryNames(TransactionType.INCOME)
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  private fun categoryNames(type: TransactionType): StateFlow<List<String>> {
+    val fallback =
+      if (type == TransactionType.INCOME) TransactionCategories.INCOME_CATEGORIES
+      else TransactionCategories.EXPENSE_CATEGORIES
+    return authRepository
+      .observeAuthSession()
+      .mapNotNull { session -> (session as? AuthSessionState.Authenticated)?.user?.uid }
+      .onEach { uid -> categoryRepository.ensureDefaults(uid) }
+      .flatMapLatest { uid ->
+        categoryRepository.observeByType(uid, type).map { rows -> rows.map { it.name }.ifEmpty { fallback } }
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), fallback)
+  }
 
   private val _userMessage = MutableStateFlow<String?>(null)
   val userMessage: StateFlow<String?> = _userMessage.asStateFlow()
