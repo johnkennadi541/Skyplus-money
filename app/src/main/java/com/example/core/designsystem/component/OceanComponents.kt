@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import com.example.core.designsystem.motion.skyplusPressScale
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -54,9 +57,13 @@ fun OceanCard(
   val border = BorderStroke(1.dp, extended.cardBorder.copy(alpha = 0.75f))
 
   if (onClick != null) {
+    // A tappable card shrinks 2% under the finger. It is the smallest animation in the app and the
+    // one that makes a card feel like a control rather than a picture.
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
       onClick = onClick,
-      modifier = modifier.fillMaxWidth(),
+      interactionSource = interactionSource,
+      modifier = modifier.fillMaxWidth().skyplusPressScale(interactionSource),
       shape = MaterialTheme.shapes.medium,
       colors = CardDefaults.cardColors(containerColor = containerColor),
       border = border,
