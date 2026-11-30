@@ -2,11 +2,11 @@ package com.example.feature.networth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.domain.model.AccountType
 import com.example.domain.model.AuthSessionState
 import com.example.domain.model.LoanStatus
 import com.example.domain.model.NetWorthSnapshot
 import com.example.domain.repository.AuthRepository
-import com.example.domain.repository.CreditCardRepository
 import com.example.domain.repository.FinancialAccountRepository
 import com.example.domain.repository.InvestmentRepository
 import com.example.domain.repository.LoanRepository
@@ -67,7 +67,6 @@ constructor(
   private val accountRepository: FinancialAccountRepository,
   private val investmentRepository: InvestmentRepository,
   private val loanRepository: LoanRepository,
-  private val cardRepository: CreditCardRepository,
 ) : ViewModel() {
 
   private val currentUid = MutableStateFlow<String?>(null)
@@ -102,7 +101,8 @@ constructor(
   /**
    * Computes this month's assets and liabilities and writes the snapshot if it is missing.
    *
-   * Only active accounts and active loans count: a closed account is not money the user owns.
+   * A credit card account is a liability, not an asset: its balance is what is owed. It is excluded
+   * from assets for that reason — counting it in both places would double the debt.
    */
   private fun writeThisMonthIfNeeded(userId: String) {
     viewModelScope.launch {
@@ -110,14 +110,17 @@ constructor(
           val accounts = accountRepository.getAccounts(userId).first()
           val holdings = investmentRepository.getHoldings(userId).first()
           val loans = loanRepository.getLoans(userId).first()
-          val cards = cardRepository.observeCards(userId).first()
+
+          val activeAccounts = accounts.filter { it.isActive }
+          val cardAccounts = activeAccounts.filter { it.type == AccountType.CREDIT_CARD }
+          val ownedAccounts = activeAccounts.filter { it.type != AccountType.CREDIT_CARD }
 
           val assetAmounts =
-            accounts.filter { it.isActive }.map { it.currentBalanceMinor } +
+            ownedAccounts.map { it.currentBalanceMinor } +
               holdings.map { it.currentValuationMinor }
           val liabilityAmounts =
             loans.filter { it.status == LoanStatus.ACTIVE }.map { it.outstandingPrincipalMinor } +
-              cards.map { it.outstandingMinor }
+              cardAccounts.map { kotlin.math.abs(it.currentBalanceMinor) }
 
           val summary = NetWorthCalculator.summarise(assetAmounts, liabilityAmounts)
           netWorthRepository.recordIfAbsent(
