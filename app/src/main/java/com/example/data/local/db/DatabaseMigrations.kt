@@ -13,7 +13,7 @@ object DatabaseMigrations {
    * The schema version this build expects. Declared here, not only in the @Database annotation, so
    * the annotation, the migration list and the tests can never disagree.
    */
-  const val SCHEMA_VERSION = 11
+  const val SCHEMA_VERSION = 12
 
   val MIGRATION_1_2: Migration =
     object : Migration(1, 2) {
@@ -570,6 +570,36 @@ object DatabaseMigrations {
     }
 
   /**
+   * Adds the net worth snapshots table. Purely additive: the feature reads it, and nothing else in
+   * the schema changes.
+   */
+  val MIGRATION_11_12: Migration =
+    object : Migration(11, 12) {
+      override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+          """
+          CREATE TABLE IF NOT EXISTS net_worth_snapshots (
+            id TEXT NOT NULL PRIMARY KEY,
+            userId TEXT NOT NULL,
+            monthKey TEXT NOT NULL,
+            currencyCode TEXT NOT NULL,
+            assetsMinor INTEGER NOT NULL,
+            liabilitiesMinor INTEGER NOT NULL,
+            createdAt INTEGER NOT NULL
+          )
+          """.trimIndent()
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_net_worth_snapshots_userId ON net_worth_snapshots(userId)"
+        )
+        db.execSQL(
+          "CREATE UNIQUE INDEX IF NOT EXISTS index_net_worth_snapshots_userId_monthKey " +
+            "ON net_worth_snapshots(userId, monthKey)"
+        )
+      }
+    }
+
+  /**
    * Every migration in order. The Hilt module and the tests both use this list, so a version bump
    * is one line here and the tests can never fall behind the production chain.
    */
@@ -585,5 +615,6 @@ object DatabaseMigrations {
       MIGRATION_8_9,
       MIGRATION_9_10,
       MIGRATION_10_11,
+      MIGRATION_11_12,
     )
 }
