@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -79,6 +81,7 @@ fun ToolsScreen(
   onOpenSavingsGoals: () -> Unit = {},
   onOpenRecurring: () -> Unit = {},
   onOpenCategories: () -> Unit = {},
+  summary: ToolsSummary = ToolsSummary(),
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -91,36 +94,51 @@ fun ToolsScreen(
         .widthIn(max = 720.dp),
     verticalArrangement = Arrangement.spacedBy(OceanSpacing.md),
   ) {
+    var query by remember { mutableStateOf("") }
+
     OceanSectionHeader(
       title = "Tools",
       subtitle = "Everything that is not on the main tabs lives here.",
     )
 
+    // Thirteen destinations is past the point where people scan; they start hunting.
+    OutlinedTextField(
+      value = query,
+      onValueChange = { query = it },
+      placeholder = { Text("Search tools") },
+      singleLine = true,
+      leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+      modifier = Modifier.fillMaxWidth().testTag("tools_search_field"),
+    )
+
     ToolGroup(
       title = "Money",
+      query = query,
       tools =
         listOf(
-          ToolSpec(Icons.Rounded.AccountBalance, "Accounts", "Bank, cash, wallet and card balances", "tools_accounts_item", onOpenAccounts),
-          ToolSpec(Icons.Rounded.PieChart, "Budgets", "Monthly limits and spending alerts", "tools_budgets_item", onOpenBudgets),
+          ToolSpec(Icons.Rounded.AccountBalance, "Accounts", "Bank, cash, wallet and card balances", "tools_accounts_item", onOpenAccounts, summary.accountsLine),
+          ToolSpec(Icons.Rounded.PieChart, "Budgets", "Monthly limits and spending alerts", "tools_budgets_item", onOpenBudgets, summary.budgetsLine),
           ToolSpec(Icons.Rounded.CreditCard, "Credit cards", "Limits, outstanding balances and utilisation", "tools_cards_item", onOpenCards),
           ToolSpec(Icons.Rounded.Savings, "Savings goals", "Targets, contributions and progress", "tools_savings_goals_item", onOpenSavingsGoals),
           ToolSpec(Icons.Rounded.ShoppingCart, "Shopping list", "Plan a purchase and track the actual spend", "tools_shopping_item", onOpenShoppingList),
-          ToolSpec(Icons.Rounded.EventRepeat, "Repeating entries", "Rent, salary and subscriptions that post themselves", "tools_recurring_item", onOpenRecurring),
-          ToolSpec(Icons.Rounded.Category, "Categories", "Add, rename or remove what you spend on", "tools_categories_item", onOpenCategories),
+          ToolSpec(Icons.Rounded.EventRepeat, "Repeating entries", "Rent, salary and subscriptions that post themselves", "tools_recurring_item", onOpenRecurring, summary.recurringLine),
+          ToolSpec(Icons.Rounded.Category, "Categories", "Add, rename or remove what you spend on", "tools_categories_item", onOpenCategories, summary.categoriesLine),
         ),
     )
 
     ToolGroup(
       title = "Loans and planning",
+      query = query,
       tools =
         listOf(
-          ToolSpec(Icons.Rounded.RequestQuote, "Loans", "Active loans, schedules and payments", "tools_loans_item", onOpenLoans),
+          ToolSpec(Icons.Rounded.RequestQuote, "Loans", "Active loans, schedules and payments", "tools_loans_item", onOpenLoans, summary.loansLine),
           ToolSpec(Icons.Rounded.Calculate, "EMI calculator", "Work out an EMI before you borrow", "tools_emi_item", onOpenEmiCalculator),
         ),
     )
 
     ToolGroup(
       title = "Insight",
+      query = query,
       tools =
         listOf(
           ToolSpec(Icons.Rounded.Assessment, "Reports", "Income, expense, budgets, loans and exports", "tools_reports_item", onOpenReports),
@@ -131,6 +149,7 @@ fun ToolsScreen(
 
     ToolGroup(
       title = "App",
+      query = query,
       tools =
         listOf(
           ToolSpec(Icons.Rounded.Settings, "Settings", "Theme, legal and account preferences", "tools_settings_item", onOpenSettings),
@@ -148,19 +167,29 @@ private data class ToolSpec(
   val subtitle: String,
   val testTag: String,
   val onClick: () -> Unit,
+  /** Live state from the repositories, shown instead of the static subtitle when present. */
+  val state: String? = null,
 )
 
 @Composable
-private fun ToolGroup(title: String, tools: List<ToolSpec>) {
+private fun ToolGroup(title: String, tools: List<ToolSpec>, query: String = "") {
+  val visible =
+    if (query.isBlank()) tools
+    else
+      tools.filter {
+        it.title.contains(query, ignoreCase = true) || it.subtitle.contains(query, ignoreCase = true)
+      }
+  if (visible.isEmpty()) return
+
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
-      text = title,
+      text = "$title · ${visible.size}",
       style = MaterialTheme.typography.labelMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(bottom = OceanSpacing.xs),
     )
     OceanCard {
-      tools.forEachIndexed { index, tool ->
+      visible.forEachIndexed { index, tool ->
         if (index > 0) {
           HorizontalDivider(
             color = MaterialTheme.colorScheme.outlineVariant,

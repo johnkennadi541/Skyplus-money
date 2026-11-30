@@ -31,6 +31,7 @@ import com.example.feature.loans.LoansViewModel
 import com.example.feature.reports.ReportsViewModel
 import com.example.feature.categories.CategoriesViewModel
 import com.example.feature.recurring.RecurringViewModel
+import com.example.feature.tools.ToolsViewModel
 import com.example.feature.settings.SettingsViewModel
 import com.example.feature.shopping.ShoppingViewModel
 import com.example.feature.smartdetection.SmartDetectionViewModel
@@ -60,6 +61,7 @@ class MainActivity : FragmentActivity() {
       val savingsGoalsViewModel: SavingsGoalsViewModel = hiltViewModel()
       val recurringViewModel: RecurringViewModel = hiltViewModel()
       val categoriesViewModel: CategoriesViewModel = hiltViewModel()
+      val toolsViewModel: ToolsViewModel = hiltViewModel()
       val settingsViewModel: SettingsViewModel = hiltViewModel()
       val accountsViewModel: AccountsViewModel = hiltViewModel()
       val transactionsViewModel: TransactionsViewModel = hiltViewModel()
@@ -143,6 +145,7 @@ class MainActivity : FragmentActivity() {
             savingsGoalsViewModel = savingsGoalsViewModel,
             recurringViewModel = recurringViewModel,
             categoriesViewModel = categoriesViewModel,
+            toolsViewModel = toolsViewModel,
           )
         }
       }
