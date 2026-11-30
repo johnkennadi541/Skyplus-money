@@ -10,6 +10,8 @@ import com.example.domain.model.TransactionCategories
 import com.example.domain.model.TransactionStatus
 import com.example.domain.model.TransactionType
 import com.example.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.map
+import com.example.domain.repository.CategoryRepository
 import com.example.domain.usecase.DeleteTransactionUseCase
 import com.example.domain.usecase.GetAccountsUseCase
 import com.example.domain.usecase.GetTransactionsUseCase
@@ -65,7 +67,43 @@ class TransactionsViewModel @Inject constructor(
   private val recordGeneralTransactionUseCase: RecordGeneralTransactionUseCase,
   private val updateTransactionUseCase: UpdateTransactionUseCase,
   private val deleteTransactionUseCase: DeleteTransactionUseCase,
+  private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
+
+  private val currentUid = MutableStateFlow<String?>(null)
+
+  init {
+    viewModelScope.launch {
+      authRepository.observeAuthSession().collect { session ->
+        val uid = (session as? AuthSessionState.Authenticated)?.user?.uid
+        currentUid.value = uid
+        if (uid != null) categoryRepository.ensureDefaults(uid)
+      }
+    }
+  }
+
+  /** Category names the user owns, so the form offers what they added rather than a fixed list. */
+  val expenseCategoryNames: StateFlow<List<String>> =
+    currentUid
+      .flatMapLatest { uid ->
+        if (uid == null) flowOf(TransactionCategories.EXPENSE_CATEGORIES)
+        else
+          categoryRepository.observeByType(uid, TransactionType.EXPENSE).map { rows ->
+            rows.map { it.name }.ifEmpty { TransactionCategories.EXPENSE_CATEGORIES }
+          }
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionCategories.EXPENSE_CATEGORIES)
+
+  val incomeCategoryNames: StateFlow<List<String>> =
+    currentUid
+      .flatMapLatest { uid ->
+        if (uid == null) flowOf(TransactionCategories.INCOME_CATEGORIES)
+        else
+          categoryRepository.observeByType(uid, TransactionType.INCOME).map { rows ->
+            rows.map { it.name }.ifEmpty { TransactionCategories.INCOME_CATEGORIES }
+          }
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionCategories.INCOME_CATEGORIES)
 
   private val _filterState = MutableStateFlow(TransactionsFilterState())
   val filterState: StateFlow<TransactionsFilterState> = _filterState.asStateFlow()

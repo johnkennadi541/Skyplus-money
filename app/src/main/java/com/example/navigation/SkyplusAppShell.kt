@@ -103,6 +103,8 @@ import com.example.feature.loans.LoanDetailScreen
 import com.example.feature.loans.LoansContent
 import com.example.feature.loans.LoansScreen
 import com.example.feature.loans.LoansViewModel
+import com.example.feature.categories.CategoriesScreen
+import com.example.feature.categories.CategoriesViewModel
 import com.example.feature.recurring.RecurringScreen
 import com.example.feature.recurring.RecurringViewModel
 import com.example.feature.reports.ReportsContent
@@ -162,6 +164,7 @@ fun SkyplusAuthGateRoot(
   cardsViewModel: CardsViewModel? = null,
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
   recurringViewModel: RecurringViewModel? = null,
+  categoriesViewModel: CategoriesViewModel? = null,
 ) {
   if (databaseSecurityError != null) {
     DatabaseSecurityErrorScreen(
@@ -215,6 +218,7 @@ fun SkyplusAuthGateRoot(
             cardsViewModel = cardsViewModel,
             savingsGoalsViewModel = savingsGoalsViewModel,
             recurringViewModel = recurringViewModel,
+            categoriesViewModel = categoriesViewModel,
             modifier = modifier,
           )
         }
@@ -301,6 +305,7 @@ fun SkyplusAppShell(
   cardsViewModel: CardsViewModel? = null,
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
   recurringViewModel: RecurringViewModel? = null,
+  categoriesViewModel: CategoriesViewModel? = null,
 ) {
   // Bill reminders need the notification permission; asking here means asking after sign-in.
   ReminderPermissionEffect()
@@ -492,6 +497,14 @@ fun SkyplusAppShell(
                 },
               )
             }
+            composable<SkyplusRoute.Categories> {
+              if (categoriesViewModel != null) {
+                CategoriesScreen(
+                  viewModel = categoriesViewModel,
+                  onNavigateBack = { navController.popBackStack() },
+                )
+              }
+            }
             composable<SkyplusRoute.Recurring> {
               if (recurringViewModel != null) {
                 RecurringScreen(
@@ -524,6 +537,7 @@ fun SkyplusAppShell(
                 onOpenCards = { navController.navigate(SkyplusRoute.Cards) },
                 onOpenSavingsGoals = { navController.navigate(SkyplusRoute.SavingsGoals) },
                 onOpenRecurring = { navController.navigate(SkyplusRoute.Recurring) },
+                onOpenCategories = { navController.navigate(SkyplusRoute.Categories) },
               )
             }
             composable<SkyplusRoute.Transactions> {

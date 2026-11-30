@@ -576,6 +576,8 @@ fun ReviewQueueScreen(
   BackHandler(onBack = onNavigateBack)
   val reviewQueue by viewModel.reviewQueue.collectAsStateWithLifecycle()
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+  val expenseCategoryNames by viewModel.expenseCategoryNames.collectAsStateWithLifecycle()
+  val incomeCategoryNames by viewModel.incomeCategoryNames.collectAsStateWithLifecycle()
   var itemToApprove by remember { mutableStateOf<TransactionDetectionEvent?>(null) }
 
   Scaffold(
@@ -626,6 +628,8 @@ fun ReviewQueueScreen(
     TransactionCorrectionDialog(
       event = item,
       accounts = accounts,
+      expenseCategories = expenseCategoryNames,
+      incomeCategories = incomeCategoryNames,
       onDismiss = { itemToApprove = null },
       onConfirm = { accountId, type, category, merchant, amountDecimal ->
         viewModel.approveReviewItem(
@@ -734,6 +738,8 @@ fun ReviewQueueItemCard(
 fun TransactionCorrectionDialog(
   event: TransactionDetectionEvent,
   accounts: List<FinancialAccount>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
+  incomeCategories: List<String> = TransactionCategories.INCOME_CATEGORIES,
   onDismiss: () -> Unit,
   onConfirm: (
     accountId: String,
@@ -758,20 +764,21 @@ fun TransactionCorrectionDialog(
   var selectedCategory by remember {
     mutableStateOf(
       when (selectedType) {
-        TransactionType.INCOME -> TransactionCategories.INCOME_CATEGORIES.first()
+        TransactionType.INCOME -> incomeCategories.firstOrNull() ?: "Other Income"
         TransactionType.REFUND, TransactionType.REVERSAL -> "Refunds"
-        else -> TransactionCategories.EXPENSE_CATEGORIES.first()
+        else -> expenseCategories.firstOrNull() ?: "Other Expenses"
       }
     )
   }
   var merchantText by remember { mutableStateOf(event.detectedMerchant.orEmpty()) }
   var amountText by remember { mutableStateOf(event.detectedMoney.toBigDecimal().toPlainString()) }
 
+  // The user's own categories, so a correction can use a category they added.
   val categories =
     if (selectedType == TransactionType.INCOME || selectedType == TransactionType.REFUND) {
-      TransactionCategories.INCOME_CATEGORIES
+      incomeCategories
     } else {
-      TransactionCategories.EXPENSE_CATEGORIES
+      expenseCategories
     }
 
   AlertDialog(

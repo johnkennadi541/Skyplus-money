@@ -12,6 +12,11 @@ import com.example.domain.model.BudgetSummary
 import com.example.domain.model.FinancialAccount
 import com.example.domain.model.Money
 import com.example.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.mapNotNull
+import com.example.domain.model.TransactionType
+import com.example.domain.model.TransactionCategories
+import com.example.domain.repository.CategoryRepository
 import com.example.domain.repository.BudgetRepository
 import com.example.domain.repository.FinancialAccountRepository
 import com.example.domain.usecase.CreateBudgetUseCase
@@ -47,6 +52,7 @@ data class BudgetsUiState(
 )
 
 @HiltViewModel
+@OptIn(ExperimentalCoroutinesApi::class)
 class BudgetsViewModel @Inject constructor(
   private val authRepository: AuthRepository,
   private val observeBudgetsWithStatusUseCase: ObserveBudgetsWithStatusUseCase,
@@ -57,7 +63,25 @@ class BudgetsViewModel @Inject constructor(
   private val budgetRepository: BudgetRepository,
   private val renewBudgetsUseCase: RenewBudgetsUseCase,
   private val dispatchers: DispatcherProvider,
+  private val categoryRepository: CategoryRepository,
 ) : ViewModel() {
+
+  /** Expense category names the user owns, so a budget can be set on a category they added. */
+  val expenseCategoryNames: StateFlow<List<String>> =
+    authRepository
+      .observeAuthSession()
+      .mapNotNull { session -> (session as? AuthSessionState.Authenticated)?.user?.uid }
+      .onEach { uid -> categoryRepository.ensureDefaults(uid) }
+      .flatMapLatest { uid ->
+        categoryRepository.observeByType(uid, TransactionType.EXPENSE).map { rows ->
+          rows.map { it.name }.ifEmpty { TransactionCategories.EXPENSE_CATEGORIES }
+        }
+      }
+      .stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        TransactionCategories.EXPENSE_CATEGORIES,
+      )
 
   private val _userMessage = MutableStateFlow<String?>(null)
   val userMessage: StateFlow<String?> = _userMessage.asStateFlow()

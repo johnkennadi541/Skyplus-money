@@ -92,12 +92,14 @@ fun BudgetsScreen(
   val summaries by viewModel.summariesByCurrency.collectAsStateWithLifecycle()
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
   val userMessage by viewModel.userMessage.collectAsStateWithLifecycle()
+  val expenseCategoryNames by viewModel.expenseCategoryNames.collectAsStateWithLifecycle()
   val isErrorMessage by viewModel.isErrorMessage.collectAsStateWithLifecycle()
   val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
   val budgetPeriods by viewModel.budgetPeriods.collectAsStateWithLifecycle()
 
   BudgetsContent(
     budgets = budgets,
+    expenseCategories = expenseCategoryNames,
     summaries = summaries,
     periods = budgetPeriods,
     accounts = accounts,
@@ -122,6 +124,7 @@ fun BudgetsScreen(
 @Composable
 fun BudgetsContent(
   budgets: List<BudgetStatus>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
   summaries: Map<String, BudgetSummary>,
   periods: List<com.example.domain.model.BudgetPeriod> = emptyList(),
   accounts: List<FinancialAccount>,
@@ -404,6 +407,7 @@ fun BudgetsContent(
   if (showCreateDialog) {
     BudgetFormDialog(
       title = "Create New Budget",
+      expenseCategories = expenseCategories,
       initialCurrency = activeCurrency,
       availableCurrencies = availableCurrencies,
       onDismiss = { showCreateDialog = false },
@@ -433,6 +437,7 @@ fun BudgetsContent(
 
     BudgetFormDialog(
       title = "Edit Budget",
+      expenseCategories = expenseCategories,
       initialName = budget.name,
       initialCategory = budget.category,
       initialAmount = initialAmount,
@@ -645,6 +650,7 @@ private fun BudgetFormDialog(
   title: String,
   initialName: String = "",
   initialCategory: String = TransactionCategories.EXPENSE_CATEGORIES.first(),
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
   initialAmount: String = "",
   initialCurrency: String = "USD",
   initialPeriodType: BudgetPeriodType = BudgetPeriodType.MONTHLY,
@@ -709,7 +715,7 @@ private fun BudgetFormDialog(
             expanded = categoryExpanded,
             onDismissRequest = { categoryExpanded = false },
           ) {
-            TransactionCategories.EXPENSE_CATEGORIES.forEach { cat ->
+            expenseCategories.forEach { cat ->
               DropdownMenuItem(
                 text = { Text(cat) },
                 onClick = {

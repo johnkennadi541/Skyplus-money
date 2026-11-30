@@ -105,10 +105,14 @@ fun TransactionsScreen(
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
   val filterState by viewModel.filterState.collectAsStateWithLifecycle()
   val userMessage by viewModel.userMessage.collectAsStateWithLifecycle()
+  val expenseCategoryNames by viewModel.expenseCategoryNames.collectAsStateWithLifecycle()
+  val incomeCategoryNames by viewModel.incomeCategoryNames.collectAsStateWithLifecycle()
 
   TransactionsContent(
     transactions = transactions,
     accounts = accounts,
+    expenseCategories = expenseCategoryNames,
+    incomeCategories = incomeCategoryNames,
     filterState = filterState,
     userMessage = userMessage,
     onDismissMessage = viewModel::dismissMessage,
@@ -148,6 +152,8 @@ fun TransactionsScreen(
 fun TransactionsContent(
   transactions: List<FinancialTransaction>,
   accounts: List<FinancialAccount>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
+  incomeCategories: List<String> = TransactionCategories.INCOME_CATEGORIES,
   filterState: TransactionsFilterState,
   userMessage: String? = null,
   onDismissMessage: () -> Unit = {},
@@ -455,6 +461,8 @@ fun TransactionsContent(
   if (isAddSheetOpen || transactionToEdit != null) {
     AddEditTransactionBottomSheet(
       accounts = accounts,
+      expenseCategories = expenseCategories,
+      incomeCategories = incomeCategories,
       transactionToEdit = transactionToEdit,
       onDismiss = {
         isAddSheetOpen = false
@@ -630,6 +638,8 @@ fun TransactionListItem(
 @Composable
 fun AddEditTransactionBottomSheet(
   accounts: List<FinancialAccount>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
+  incomeCategories: List<String> = TransactionCategories.INCOME_CATEGORIES,
   transactionToEdit: FinancialTransaction? = null,
   initialTabIndex: Int = 0,
   onDismiss: () -> Unit,
@@ -878,11 +888,13 @@ fun AddEditTransactionBottomSheet(
       }
 
       if (selectedTab != 2) {
+        // The categories the user owns, not the hardcoded list: a category added on the
+        // Categories screen must appear here the next time this sheet opens.
         val categories =
           when (selectedTab) {
-            1 -> TransactionCategories.INCOME_CATEGORIES
-            3 -> TransactionCategories.INCOME_CATEGORIES + TransactionCategories.EXPENSE_CATEGORIES
-            else -> TransactionCategories.EXPENSE_CATEGORIES
+            1 -> incomeCategories
+            3 -> incomeCategories + expenseCategories
+            else -> expenseCategories
           }
 
         Text("Category", style = MaterialTheme.typography.labelMedium)
