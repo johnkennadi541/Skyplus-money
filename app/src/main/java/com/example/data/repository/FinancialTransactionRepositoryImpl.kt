@@ -153,6 +153,11 @@ class FinancialTransactionRepositoryImpl @Inject constructor(
         require(transaction.userId == authenticatedUserId) {
           "Transaction ownership cannot be assigned across users"
         }
+        // A zero or negative amount is never a real transaction; it is a bug or an attack that
+        // would corrupt the ledger balance by a plausible-looking number.
+        require(transaction.amountMinor > 0L) {
+          "Transaction amount must be greater than zero"
+        }
         database.withTransaction {
           val account =
             accountDao.getAccountById(authenticatedUserId, transaction.accountId)
@@ -202,11 +207,23 @@ class FinancialTransactionRepositoryImpl @Inject constructor(
           require(existing.userId == authenticatedUserId) {
             "Transaction ownership verification failed"
           }
+          // A transfer is two entries that must agree. Editing one leg in isolation leaves the
+          // pair describing money that never moved, so the pair is edited by deleting and
+          // re-recording it instead.
+          require(existing.linkedTransferId.isNullOrBlank()) {
+            "A linked transfer cannot be edited: delete the transfer and record it again"
+          }
+          require(updatedTransaction.amountMinor > 0L) {
+            "Transaction amount must be greater than zero"
+          }
           requireNotNull(accountDao.getAccountById(authenticatedUserId, oldTransaction.accountId)) {
             "Original account not found for authenticated user"
           }
-          requireNotNull(accountDao.getAccountById(authenticatedUserId, updatedTransaction.accountId)) {
-            "Destination account not found for authenticated user"
+          val targetAccount =
+            accountDao.getAccountById(authenticatedUserId, updatedTransaction.accountId)
+              ?: throw IllegalArgumentException("Destination account not found for authenticated user")
+          require(targetAccount.currencyCode.equals(updatedTransaction.currencyCode, ignoreCase = true)) {
+            "Currency mismatch: transaction currency ${updatedTransaction.currencyCode} does not match account currency ${targetAccount.currencyCode}"
           }
 
           val now = System.currentTimeMillis()
