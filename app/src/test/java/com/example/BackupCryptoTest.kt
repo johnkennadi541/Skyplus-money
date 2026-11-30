@@ -60,11 +60,13 @@ class BackupCryptoTest {
   }
 
   @Test
-  fun `a truncated file is refused`() {
+  fun `a truncated file is refused as corrupt, not as a wrong passphrase`() {
     val envelope = BackupCrypto.encrypt(passphrase, "ledger".toByteArray())
     val truncated = envelope.copyOfRange(0, envelope.size - 20)
     val failure = runCatching { BackupCrypto.decrypt(passphrase, truncated) }.exceptionOrNull()
-    assertTrue("expected a refusal, got $failure", failure is WrongPassphraseException)
+    // Too short to hold a header and an authentication tag: that is a damaged file, and saying so
+    // is more useful than blaming the passphrase.
+    assertTrue("expected a corrupt-file error, got $failure", failure is CorruptBackupException)
   }
 
   @Test
