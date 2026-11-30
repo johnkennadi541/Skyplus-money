@@ -172,8 +172,8 @@ private fun DedicatedLedgerTypeScreen(
     floatingActionButton = {
       FloatingActionButton(
         onClick = { isAddOpen = true },
-        containerColor = OceanTheme.colors.gold,
-        contentColor = Color.Black,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         modifier = Modifier.testTag("${testTag}_add_fab"),
       ) {
         Icon(Icons.Rounded.Add, contentDescription = "Add $title")
