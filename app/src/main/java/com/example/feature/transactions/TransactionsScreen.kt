@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,6 +82,7 @@ import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanNumericStyle
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.FinancialAccount
@@ -404,13 +406,13 @@ fun TransactionsContent(
           }
         }
       } else {
-        items(transactions, key = { it.id }) { txn ->
+        itemsIndexed(transactions, key = { _, txn -> txn.id }) { index, txn ->
           val account = accounts.firstOrNull { it.id == txn.accountId }
           TransactionListItem(
             transaction = txn,
             accountName = account?.name ?: "Account",
             onClick = { selectedTransactionForDetails = txn },
-            modifier = Modifier.widthIn(max = 760.dp),
+            modifier = Modifier.widthIn(max = 760.dp).skyplusEnter(index),
           )
         }
       }
