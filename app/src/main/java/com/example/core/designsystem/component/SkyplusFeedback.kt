@@ -111,35 +111,6 @@ fun SkyplusEmptyState(
   }
 }
 
-/** Full-screen loading state. Announces itself once for TalkBack. */
-@Composable
-fun SkyplusLoadingState(
-  modifier: Modifier = Modifier,
-  label: String = "Loading",
-) {
-  Box(
-    modifier = modifier.fillMaxWidth().padding(OceanSpacing.lg),
-    contentAlignment = Alignment.Center,
-  ) {
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-      modifier = Modifier.semantics { contentDescription = label },
-    ) {
-      CircularProgressIndicator(
-        color = MaterialTheme.colorScheme.tertiary,
-        strokeWidth = 3.dp,
-        modifier = Modifier.size(SkyplusIconSize.lg),
-      )
-      Spacer(modifier = Modifier.height(OceanSpacing.sm))
-      Text(
-        text = label,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-  }
-}
-
 /** One pulsing placeholder block. */
 @Composable
 fun SkyplusSkeletonBlock(

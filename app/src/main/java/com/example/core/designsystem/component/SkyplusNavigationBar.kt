@@ -105,21 +105,3 @@ fun SkyplusNavigationBar(
   }
 }
 
-/** Small header used above navigation lists and drawers. */
-@Composable
-fun SkyplusNavigationHeader(
-  title: String,
-  subtitle: String? = null,
-  modifier: Modifier = Modifier,
-) {
-  Column(modifier = modifier.fillMaxWidth().padding(OceanSpacing.md)) {
-    Text(text = title, style = MaterialTheme.typography.titleLarge)
-    if (subtitle != null) {
-      Text(
-        text = subtitle,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-  }
-}
