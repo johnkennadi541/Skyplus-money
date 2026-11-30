@@ -14,6 +14,7 @@ import com.example.data.local.db.AppDatabase
 import com.example.data.local.db.DatabaseMigrations
 import com.example.data.local.db.dao.AccountMappingRuleDao
 import com.example.data.local.db.dao.BudgetDao
+import com.example.data.local.db.dao.CategoryDao
 import com.example.data.local.db.dao.CreditCardDao
 import com.example.data.local.db.dao.FinancialAccountDao
 import com.example.data.local.db.dao.FinancialTransactionDao
@@ -84,6 +85,7 @@ object DatabaseModule {
           DatabaseMigrations.MIGRATION_7_8,
           DatabaseMigrations.MIGRATION_8_9,
           DatabaseMigrations.MIGRATION_9_10,
+          DatabaseMigrations.MIGRATION_10_11,
         )
 
     if (factoryHolder.delegate != null || factoryHolder.lastError != null) {
@@ -118,6 +120,7 @@ object DatabaseModule {
           DatabaseMigrations.MIGRATION_7_8,
           DatabaseMigrations.MIGRATION_8_9,
           DatabaseMigrations.MIGRATION_9_10,
+          DatabaseMigrations.MIGRATION_10_11,
         )
 
     val encryptedFactory =
@@ -234,4 +237,7 @@ object DatabaseModule {
   @Provides
   fun provideRecurringTransactionDao(database: AppDatabase): RecurringTransactionDao =
     database.recurringTransactionDao()
+
+  @Provides
+  fun provideCategoryDao(database: AppDatabase): CategoryDao = database.categoryDao()
 }
