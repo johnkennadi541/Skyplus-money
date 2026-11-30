@@ -832,6 +832,8 @@ class Phase2FinalDaoRemediationTest {
             dismissReviewItemUseCase = DismissReviewItemUseCase(spyDetectionRepo),
             settingsUseCases = DetectionSettingsUseCases(spyDetectionRepo),
             getAccountsUseCase = GetAccountsUseCase(spyAccountRepo),
+            categoryRepository =
+              com.example.data.repository.CategoryRepositoryImpl(database.categoryDao()),
           )
         detectionVm.toggleNotificationDetection(false)
         detectionVm.addMappingRule(aliceAcc.id, "4321", "HDFC")
