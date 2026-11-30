@@ -753,6 +753,8 @@ class Phase2FinalDaoRemediationTest {
             recordGeneralTransactionUseCase = RecordGeneralTransactionUseCase(spyTxnRepo),
             updateTransactionUseCase = UpdateTransactionUseCase(spyTxnRepo),
             deleteTransactionUseCase = DeleteTransactionUseCase(spyTxnRepo),
+            categoryRepository =
+              com.example.data.repository.CategoryRepositoryImpl(database.categoryDao()),
           )
 
         val aliceTxn =
