@@ -46,6 +46,7 @@ sealed interface SkyplusRoute {
 
   @Serializable data object SavingsGoals : SkyplusRoute
 
+  @Serializable data object SipCalculator : SkyplusRoute
   @Serializable data object DepositCalculator : SkyplusRoute
   @Serializable data object Categories : SkyplusRoute
   @Serializable data object Recurring : SkyplusRoute
