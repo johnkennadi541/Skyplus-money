@@ -8,6 +8,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Destructive fallbacks are strictly prohibited to protect user financial ledgers.
  */
 object DatabaseMigrations {
+
+  /**
+   * The schema version this build expects. Declared here, not only in the @Database annotation, so
+   * the annotation, the migration list and the tests can never disagree.
+   */
+  const val SCHEMA_VERSION = 11
+
   val MIGRATION_1_2: Migration =
     object : Migration(1, 2) {
       override fun migrate(db: SupportSQLiteDatabase) {
@@ -561,4 +568,22 @@ object DatabaseMigrations {
         )
       }
     }
+
+  /**
+   * Every migration in order. The Hilt module and the tests both use this list, so a version bump
+   * is one line here and the tests can never fall behind the production chain.
+   */
+  val ALL: List<Migration> =
+    listOf(
+      MIGRATION_1_2,
+      MIGRATION_2_3,
+      MIGRATION_3_4,
+      MIGRATION_4_5,
+      MIGRATION_5_6,
+      MIGRATION_6_7,
+      MIGRATION_7_8,
+      MIGRATION_8_9,
+      MIGRATION_9_10,
+      MIGRATION_10_11,
+    )
 }

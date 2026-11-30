@@ -271,17 +271,13 @@ class SavingsGoalRoomMigrationIntegrationTest {
         com.example.data.local.db.AppDatabase::class.java,
         dbName,
       )
-        .addMigrations(
-          DatabaseMigrations.MIGRATION_8_9,
-          DatabaseMigrations.MIGRATION_9_10,
-          DatabaseMigrations.MIGRATION_10_11,
-        )
+        .addMigrations(*DatabaseMigrations.ALL.toTypedArray())
         .build()
 
     try {
       val database = migrated.openHelper.writableDatabase
 
-      assertEquals(11, database.version)
+      assertEquals(DatabaseMigrations.SCHEMA_VERSION, database.version)
       assertEquals(1, database.query("SELECT COUNT(*) FROM financial_accounts").use { cursor ->
         cursor.moveToFirst()
         cursor.getInt(0)

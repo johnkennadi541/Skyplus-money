@@ -56,7 +56,7 @@ import com.example.data.local.db.entity.TransactionDetectionEventEntity
     RecurringTransactionEntity::class,
     CategoryEntity::class,
   ],
-  version = 11,
+  version = DatabaseMigrations.SCHEMA_VERSION,
   exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
