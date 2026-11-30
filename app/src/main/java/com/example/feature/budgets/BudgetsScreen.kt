@@ -290,8 +290,9 @@ fun BudgetsContent(
 
             Spacer(modifier = Modifier.height(OceanSpacing.sm))
             val summaryProgress = (activeSummary.averageUtilizationPercent / 100.0).toFloat().coerceIn(0f, 1f)
+            val summaryProgressAnimated = animatedFraction(summaryProgress, "budget_summary_progress")
             LinearProgressIndicator(
-              progress = { animatedFraction(summaryProgress, "budget_summary_progress") },
+              progress = { summaryProgressAnimated },
               modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
               color = if (activeSummary.averageUtilizationPercent >= 100.0) OceanTheme.colors.negative
               else if (activeSummary.averageUtilizationPercent >= 75.0) OceanTheme.colors.warning
@@ -577,8 +578,9 @@ private fun BudgetCard(
     Spacer(modifier = Modifier.height(OceanSpacing.sm))
 
     // Progress Bar
+    val progressAnimated = animatedFraction(progress, "budget_progress")
     LinearProgressIndicator(
-      progress = { animatedFraction(progress, "budget_progress") },
+      progress = { progressAnimated },
       modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
       color = progressColor,
       trackColor = MaterialTheme.colorScheme.surfaceVariant,

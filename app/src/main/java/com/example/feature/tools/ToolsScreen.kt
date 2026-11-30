@@ -46,7 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import com.example.core.designsystem.component.OceanCard
-import com.example.core.designsystem.component.SkyplusFadeSlideIn
+import com.example.core.designsystem.motion.SkyplusFadeSlideIn
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.SkyplusIconSize
