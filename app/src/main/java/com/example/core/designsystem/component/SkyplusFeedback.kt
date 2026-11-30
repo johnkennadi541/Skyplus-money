@@ -21,6 +21,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -183,6 +190,10 @@ fun SkyplusInlineMessage(
   icon: ImageVector? = null,
   action: (@Composable () -> Unit)? = null,
 ) {
+  // A message that appears instantly can be missed. It slides down and fades in over 160ms.
+  var visible by remember { mutableStateOf(false) }
+  LaunchedEffect(Unit) { visible = true }
+
   val extended = OceanTheme.colors
   val colors = MaterialTheme.colorScheme
   val (container, content) =
@@ -193,12 +204,21 @@ fun SkyplusInlineMessage(
       SkyplusMessageTone.ERROR -> extended.negativeContainer to extended.negative
     }
 
-  Surface(
-    modifier = modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.small,
-    color = container,
-    border = BorderStroke(1.dp, content.copy(alpha = 0.35f)),
+  AnimatedVisibility(
+    visible = visible,
+    enter =
+      fadeIn(tween(durationMillis = SkyplusMotion.durationShort)) +
+        slideInVertically(
+          animationSpec = tween(durationMillis = SkyplusMotion.durationMedium),
+          initialOffsetY = { full -> -full / 4 },
+        ),
   ) {
+    Surface(
+      modifier = modifier.fillMaxWidth(),
+      shape = MaterialTheme.shapes.small,
+      color = container,
+      border = BorderStroke(1.dp, content.copy(alpha = 0.35f)),
+    ) {
     Row(
       modifier = Modifier.padding(OceanSpacing.sm),
       verticalAlignment = Alignment.CenterVertically,
@@ -221,6 +241,7 @@ fun SkyplusInlineMessage(
       if (action != null) {
         Spacer(modifier = Modifier.width(OceanSpacing.xxs))
         action()
+      }
       }
     }
   }

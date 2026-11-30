@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.theme.OceanNumericStyle
 import com.example.core.designsystem.theme.OceanSpacing
+import com.example.core.designsystem.component.animatedFraction
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.CategoryAllocationItem
 import com.example.domain.model.InvestmentCategory
@@ -86,6 +87,9 @@ fun AssetAllocationDonutChart(
         contentAlignment = Alignment.Center,
       ) {
         val trackColor = extended.cardBorder
+        // The slices sweep in once, from the twelve o'clock position, instead of being there at
+        // full size the instant the card appears.
+        val entry = animatedFraction(1f, "allocation_donut_entry")
         Canvas(
           modifier = Modifier.size(124.dp).testTag("asset_allocation_canvas"),
         ) {
@@ -112,7 +116,7 @@ fun AssetAllocationDonutChart(
               drawArc(
                 color = sliceColor,
                 startAngle = startAngle,
-                sweepAngle = sweep.coerceAtLeast(2f),
+                sweepAngle = (sweep * entry).coerceAtLeast(if (entry > 0.05f) 2f else 0f),
                 useCenter = false,
                 topLeft = topLeft,
                 size = arcSize,
