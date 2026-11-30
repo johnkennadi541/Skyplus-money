@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.core.common.parseAmountToMinor
 import com.example.core.designsystem.component.BadgeTone
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanStatusBadge
@@ -65,9 +66,10 @@ import com.example.domain.model.LoanPayment
 import com.example.domain.model.LoanPaymentStatus
 import com.example.domain.model.LoanStatus
 import com.example.domain.model.Money
+import java.math.BigDecimal
 import com.example.domain.usecase.EmiCalculationEngine
 import com.example.domain.usecase.FormatMoneyUseCase
-import java.math.BigDecimal
+import com.example.domain.usecase.PrepaymentSimulator
 import java.math.RoundingMode
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -138,6 +140,8 @@ fun LoanDetailContent(
   var showPaymentDialog by remember { mutableStateOf(false) }
   var showEditDialog by remember { mutableStateOf(false) }
   var showDeleteDialog by remember { mutableStateOf(false) }
+  var prepaymentText by remember { mutableStateOf("") }
+  var prepaymentResult by remember { mutableStateOf<PrepaymentSimulator.Result?>(null) }
 
   val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
 
@@ -356,6 +360,91 @@ fun LoanDetailContent(
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("mark_completed_button"),
               ) {
                 Text("Mark Completed")
+              }
+            }
+          }
+        }
+
+        // Prepayment simulator. Arithmetic only: nothing is stored, the loan is not modified.
+        if (loan != null && loan.outstandingPrincipalMinor > 0L) {
+          item {
+            OceanCard(modifier = Modifier.fillMaxWidth().testTag("prepayment_simulator_card")) {
+              Text(
+                text = "If I pay extra",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "See how much interest you save and how many months come off.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+              Spacer(modifier = Modifier.height(OceanSpacing.xs))
+              OutlinedTextField(
+                value = prepaymentText,
+                onValueChange = {
+                  prepaymentText = it
+                  prepaymentResult = null
+                },
+                label = { Text("Extra payment (${loan.currencyCode})") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("prepayment_amount_input"),
+              )
+              Spacer(modifier = Modifier.height(OceanSpacing.xs))
+              Button(
+                onClick = {
+                  val amountMinor = parseAmountToMinor(prepaymentText, loan.currencyCode)
+                  prepaymentResult =
+                    if (amountMinor == null || amountMinor <= 0L) {
+                      null
+                    } else {
+                      PrepaymentSimulator.simulate(
+                        principalMinor = loan.outstandingPrincipalMinor,
+                        annualInterestRatePercent = BigDecimal(loan.annualInterestRatePercent),
+                        emiMinor = loan.monthlyEmiMinor,
+                        lumpSumMinor = amountMinor,
+                        currencyCode = loan.currencyCode,
+                      )
+                    }
+                },
+                enabled = !prepaymentText.isBlank(),
+                modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("prepayment_calculate_button"),
+              ) {
+                Text("Calculate")
+              }
+
+              val result = prepaymentResult
+              if (result != null) {
+                Spacer(modifier = Modifier.height(OceanSpacing.sm))
+                if (!result.isRepayable) {
+                  Text(
+                    text = "Your EMI does not cover the monthly interest, so this loan never clears. Increase the EMI first.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OceanTheme.colors.negative,
+                    modifier = Modifier.testTag("prepayment_not_repayable"),
+                  )
+                } else {
+                  PrepaymentResultRow(
+                    label = "Interest saved",
+                    value = FormatMoneyUseCase().format(Money.fromMinorUnits(result.interestSavedMinor, loan.currencyCode)),
+                    testTag = "prepayment_interest_saved",
+                  )
+                  PrepaymentResultRow(
+                    label = "Months saved",
+                    value = "${result.monthsSaved} months",
+                    testTag = "prepayment_months_saved",
+                  )
+                  PrepaymentResultRow(
+                    label = "Loan finishes in",
+                    value = "${result.monthsWithPrepayment} months",
+                    testTag = "prepayment_new_tenure",
+                  )
+                  Text(
+                    text = "Same EMI of ${FormatMoneyUseCase().format(Money.fromMinorUnits(loan.monthlyEmiMinor, loan.currencyCode))}. Nothing is recorded.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
               }
             }
           }
@@ -649,5 +738,21 @@ private fun DetailMetricRow(
       fontWeight = FontWeight.SemiBold,
       color = MaterialTheme.colorScheme.onSurface,
     )
+  }
+}
+
+@Composable
+private fun PrepaymentResultRow(label: String, value: String, testTag: String) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).testTag(testTag),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = value, style = OceanNumericStyle, color = OceanTheme.colors.positive)
   }
 }
