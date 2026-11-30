@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.theme.OceanSpacing
+import com.example.core.designsystem.component.animatedFraction
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.CategoryBreakdownRow
 import com.example.domain.model.Money
@@ -77,6 +78,10 @@ fun IncomeVsExpenseBarChart(
 
     Spacer(modifier = Modifier.height(OceanSpacing.sm))
 
+    // Bars grow from the baseline once, on entry. animatedFraction fills 0 to 1 on first
+    // composition and follows the system "remove animations" setting.
+    val entry = animatedFraction(1f, "income_expense_chart_entry")
+
     Canvas(
       modifier = Modifier.fillMaxWidth().height(150.dp).testTag("income_vs_expense_canvas"),
     ) {
@@ -104,8 +109,8 @@ fun IncomeVsExpenseBarChart(
 
       visible.forEachIndexed { idx, row ->
         val centerX = padX + groupW * idx + groupW / 2f
-        val incHeight = (row.incomeMinor.toFloat() / maxVal.toFloat()) * plotH
-        val expHeight = (row.netExpenseMinor.toFloat() / maxVal.toFloat()) * plotH
+        val incHeight = (row.incomeMinor.toFloat() / maxVal.toFloat()) * plotH * entry
+        val expHeight = (row.netExpenseMinor.toFloat() / maxVal.toFloat()) * plotH * entry
 
         if (row.incomeMinor > 0L) {
           drawRoundRect(
