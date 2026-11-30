@@ -41,6 +41,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.example.core.common.parseAmountToMinor
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -119,6 +122,7 @@ fun TransactionsScreen(
     userMessage = userMessage,
     onDismissMessage = viewModel::dismissMessage,
     onSearchQueryChange = viewModel::setSearchQuery,
+    onAmountRangeChange = viewModel::setAmountRange,
     onPeriodChange = viewModel::setPeriodFilter,
     onCustomDateRange = viewModel::setCustomDateRange,
     onTypeFilterChange = viewModel::setTypeFilter,
@@ -160,6 +164,7 @@ fun TransactionsContent(
   userMessage: String? = null,
   onDismissMessage: () -> Unit = {},
   onSearchQueryChange: (String) -> Unit = {},
+  onAmountRangeChange: (Long?, Long?) -> Unit = { _, _ -> },
   onPeriodChange: (TimePeriodFilter) -> Unit = {},
   onCustomDateRange: (Long?, Long?) -> Unit = { _, _ -> },
   onTypeFilterChange: (TransactionType?) -> Unit = {},
@@ -266,6 +271,46 @@ fun TransactionsContent(
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
         )
+      }
+
+      // Amount range. Two fields rather than a slider: a slider cannot express "exactly 4,999"
+      // and cannot be typed into, and this is a filter people know the number for.
+      item {
+        var minText by remember { mutableStateOf("") }
+        var maxText by remember { mutableStateOf("") }
+        Row(
+          modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp),
+          horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
+        ) {
+          OutlinedTextField(
+            value = minText,
+            onValueChange = { text ->
+              minText = text
+              onAmountRangeChange(
+                parseAmountToMinor(text, filterState.selectedCurrency ?: "INR"),
+                parseAmountToMinor(maxText, filterState.selectedCurrency ?: "INR"),
+              )
+            },
+            label = { Text("Min amount") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f).testTag("transactions_min_amount_input"),
+          )
+          OutlinedTextField(
+            value = maxText,
+            onValueChange = { text ->
+              maxText = text
+              onAmountRangeChange(
+                parseAmountToMinor(minText, filterState.selectedCurrency ?: "INR"),
+                parseAmountToMinor(text, filterState.selectedCurrency ?: "INR"),
+              )
+            },
+            label = { Text("Max amount") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f).testTag("transactions_max_amount_input"),
+          )
+        }
       }
 
       // Time period filter chips

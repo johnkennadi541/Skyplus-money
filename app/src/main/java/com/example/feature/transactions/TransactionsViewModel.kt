@@ -54,7 +54,20 @@ data class TransactionsFilterState(
   val selectedPeriod: TimePeriodFilter = TimePeriodFilter.ALL,
   val customStartDateMillis: Long? = null,
   val customEndDateMillis: Long? = null,
-)
+  /**
+   * Amount bounds, in minor units, applied to the transaction's own amount.
+   *
+   * Null means "no bound", which is different from zero: zero as a minimum would be a bound that
+   * every transaction passes, and null is the absence of a bound. Keeping them apart means clearing
+   * the field really clears the filter.
+   */
+  val minAmountMinor: Long? = null,
+  val maxAmountMinor: Long? = null,
+) {
+  /** True when any filter is active, used by the screen to show "clear all" only when it helps. */
+  val hasAmountRange: Boolean
+    get() = minAmountMinor != null || maxAmountMinor != null
+}
 
 @HiltViewModel
 class TransactionsViewModel @Inject constructor(
@@ -206,7 +219,20 @@ class TransactionsViewModel @Inject constructor(
             }
           }
 
-        matchesQuery && matchesAccount && matchesCategory && matchesCurrency && matchesType && matchesPeriod
+        // Amount bounds are compared on the absolute amount: an expense and an income of the same
+        // size are the same size, and a user filtering "over 5000" means either.
+        val magnitude = kotlin.math.abs(txn.amountMinor)
+        val matchesAmount =
+          (filters.minAmountMinor == null || magnitude >= filters.minAmountMinor) &&
+            (filters.maxAmountMinor == null || magnitude <= filters.maxAmountMinor)
+
+        matchesQuery &&
+          matchesAccount &&
+          matchesCategory &&
+          matchesCurrency &&
+          matchesType &&
+          matchesPeriod &&
+          matchesAmount
       }
     }.stateIn(
       scope = viewModelScope,
@@ -475,6 +501,22 @@ class TransactionsViewModel @Inject constructor(
 
   fun setCurrencyFilter(currencyCode: String?) {
     _filterState.value = _filterState.value.copy(selectedCurrency = currencyCode)
+  }
+
+  /**
+   * Sets the amount range. A null bound clears that side; a negative value is treated as null
+   * rather than throwing, because a text field can contain a minus sign for a moment.
+   */
+  fun setAmountRange(minMinor: Long?, maxMinor: Long?) {
+    val min = minMinor?.takeIf { it >= 0L }
+    val max = maxMinor?.takeIf { it >= 0L }
+    _filterState.value =
+      _filterState.value.copy(
+        // If both are set and reversed, swap them rather than return nothing: a user who typed
+        // them the wrong way round meant the same range.
+        minAmountMinor = if (min != null && max != null) minOf(min, max) else min,
+        maxAmountMinor = if (min != null && max != null) maxOf(min, max) else max,
+      )
   }
 
   fun setTypeFilter(type: TransactionType?) {
