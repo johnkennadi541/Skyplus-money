@@ -8,6 +8,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Destructive fallbacks are strictly prohibited to protect user financial ledgers.
  */
 object DatabaseMigrations {
+
+  /**
+   * The schema version this build expects. Declared here, not only in the @Database annotation, so
+   * the annotation, the migration list and the tests can never disagree.
+   */
+  const val SCHEMA_VERSION = 11
+
   val MIGRATION_1_2: Migration =
     object : Migration(1, 2) {
       override fun migrate(db: SupportSQLiteDatabase) {
@@ -438,6 +445,81 @@ object DatabaseMigrations {
    * Additive only: two new tables and their indices. No existing account, transaction, budget,
    * credit-card, loan, investment or shopping row is touched.
    */
+  /**
+   * Adds the repeating transaction rules. A new table only: no existing table is touched, no column
+   * is dropped, and a database that has never seen this version simply gains an empty table.
+   */
+  /**
+   * Adds the categories table. Purely additive: the hardcoded lists stay in code as the seed, so a
+   * database that never opens this table still shows exactly the categories it showed before.
+   */
+  val MIGRATION_10_11: Migration =
+    object : Migration(10, 11) {
+      override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+          """
+          CREATE TABLE IF NOT EXISTS categories (
+            id TEXT NOT NULL PRIMARY KEY,
+            userId TEXT NOT NULL,
+            name TEXT NOT NULL,
+            nameKey TEXT NOT NULL,
+            type TEXT NOT NULL,
+            isDefault INTEGER NOT NULL,
+            sortOrder INTEGER NOT NULL,
+            createdAt INTEGER NOT NULL,
+            updatedAt INTEGER NOT NULL
+          )
+          """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_categories_userId ON categories(userId)")
+        db.execSQL(
+          "CREATE UNIQUE INDEX IF NOT EXISTS index_categories_userId_type_nameKey " +
+            "ON categories(userId, type, nameKey)"
+        )
+      }
+    }
+
+  val MIGRATION_9_10: Migration =
+    object : Migration(9, 10) {
+      override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+          """
+          CREATE TABLE IF NOT EXISTS recurring_transactions (
+            id TEXT NOT NULL PRIMARY KEY,
+            userId TEXT NOT NULL,
+            accountId TEXT NOT NULL,
+            type TEXT NOT NULL,
+            category TEXT NOT NULL,
+            merchantOrPayee TEXT,
+            amountMinor INTEGER NOT NULL,
+            currencyCode TEXT NOT NULL,
+            notes TEXT,
+            frequency TEXT NOT NULL,
+            dayOfMonth INTEGER NOT NULL,
+            dayOfWeek INTEGER NOT NULL,
+            nextDueMillis INTEGER NOT NULL,
+            lastPostedMillis INTEGER,
+            isActive INTEGER NOT NULL,
+            createdAt INTEGER NOT NULL,
+            updatedAt INTEGER NOT NULL
+          )
+          """.trimIndent()
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_recurring_transactions_userId " +
+            "ON recurring_transactions(userId)"
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_recurring_transactions_userId_nextDueMillis " +
+            "ON recurring_transactions(userId, nextDueMillis)"
+        )
+        db.execSQL(
+          "CREATE INDEX IF NOT EXISTS index_recurring_transactions_userId_isActive " +
+            "ON recurring_transactions(userId, isActive)"
+        )
+      }
+    }
+
   val MIGRATION_8_9: Migration =
     object : Migration(8, 9) {
       override fun migrate(db: SupportSQLiteDatabase) {
@@ -486,4 +568,22 @@ object DatabaseMigrations {
         )
       }
     }
+
+  /**
+   * Every migration in order. The Hilt module and the tests both use this list, so a version bump
+   * is one line here and the tests can never fall behind the production chain.
+   */
+  val ALL: List<Migration> =
+    listOf(
+      MIGRATION_1_2,
+      MIGRATION_2_3,
+      MIGRATION_3_4,
+      MIGRATION_4_5,
+      MIGRATION_5_6,
+      MIGRATION_6_7,
+      MIGRATION_7_8,
+      MIGRATION_8_9,
+      MIGRATION_9_10,
+      MIGRATION_10_11,
+    )
 }

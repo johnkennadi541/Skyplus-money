@@ -1,6 +1,8 @@
 package com.example.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -18,8 +20,8 @@ private val DarkOceanColorScheme =
     onPrimaryContainer = OceanTextLight,
     secondary = OceanTealBright,
     onSecondary = DeepOceanNavy,
-    secondaryContainer = Color(0xFF0A3E3A),
-    onSecondaryContainer = Color(0xFFCCFBF1),
+    secondaryContainer = Color(0xFF174EA6),
+    onSecondaryContainer = Color(0xFFD3E3FD),
     // tertiary carries the yellow accent
     tertiary = SkyplusYellowBright,
     onTertiary = SkyplusOnYellow,
@@ -35,7 +37,7 @@ private val DarkOceanColorScheme =
     surfaceContainer = SubtleOceanBlue,
     surfaceContainerHigh = SubtleOceanBlueElevated,
     outline = OceanBorderBlue,
-    outlineVariant = Color(0xFF153453),
+    outlineVariant = Color(0xFF3A3A3A),
     error = OceanNegative,
     onError = Color.White,
   )
@@ -44,17 +46,17 @@ private val LightOceanColorScheme =
   lightColorScheme(
     primary = OceanPrimaryLightMode,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD6E9F8),
-    onPrimaryContainer = Color(0xFF06253C),
+    primaryContainer = Color(0xFFD3E3FD),
+    onPrimaryContainer = Color(0xFF0B2E6F),
     secondary = OceanTeal,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCCFBF1),
-    onSecondaryContainer = Color(0xFF063D38),
+    secondaryContainer = Color(0xFFD3E3FD),
+    onSecondaryContainer = Color(0xFF0B2E6F),
     // deep amber keeps yellow readable on white surfaces
     tertiary = SkyplusYellowDeep,
     onTertiary = Color.White,
     tertiaryContainer = SkyplusYellowContainerLight,
-    onTertiaryContainer = Color(0xFF423103),
+    onTertiaryContainer = Color(0xFF3C2F00),
     background = OceanMistBackground,
     onBackground = OceanTextDark,
     surface = OceanMistSurface,
@@ -63,10 +65,10 @@ private val LightOceanColorScheme =
     onSurfaceVariant = OceanTextMutedLight,
     surfaceContainerLow = OceanMistSurface,
     surfaceContainer = OceanMistCardSubtle,
-    surfaceContainerHigh = Color(0xFFDCEBF7),
+    surfaceContainerHigh = Color(0xFFE8EAED),
     outline = OceanMistBorder,
-    outlineVariant = Color(0xFFDCE8F3),
-    error = Color(0xFFDC2626),
+    outlineVariant = Color(0xFFE8EAED),
+    error = Color(0xFFC5221F),
     onError = Color.White,
   )
 
@@ -94,15 +96,23 @@ fun SkyplusOceanTheme(
   val extendedColors = if (useDarkTheme) DarkOceanExtendedColors else LightOceanExtendedColors
   val chartPalette = if (useDarkTheme) DarkSkyplusChartPalette else LightSkyplusChartPalette
 
-  CompositionLocalProvider(
-    LocalOceanColors provides extendedColors,
-    LocalSkyplusChartPalette provides chartPalette,
-  ) {
-    MaterialTheme(
-      colorScheme = colorScheme,
-      typography = OceanTypography,
-      shapes = OceanShapes,
-      content = content,
-    )
+  // A theme switch is a change of state, not a blink. 420ms is long enough to read as a change and
+  // short enough that nobody waits for it. Crossfade follows the system "remove animations" setting.
+  Crossfade(
+    targetState = useDarkTheme,
+    animationSpec = tween(durationMillis = SkyplusMotion.durationLong, easing = SkyplusMotion.standard),
+    label = "theme_crossfade",
+  ) { _ ->
+    CompositionLocalProvider(
+      LocalOceanColors provides extendedColors,
+      LocalSkyplusChartPalette provides chartPalette,
+    ) {
+      MaterialTheme(
+        colorScheme = colorScheme,
+        typography = OceanTypography,
+        shapes = OceanShapes,
+        content = content,
+      )
+    }
   }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -47,6 +48,8 @@ import com.example.core.designsystem.component.SkyplusSkeletonCard
 import com.example.core.designsystem.component.SkyplusPrimaryButton
 import com.example.core.designsystem.component.SkyplusTertiaryButton
 import com.example.core.designsystem.component.SkyplusTextField
+import com.example.core.designsystem.component.AnimatedAmountText
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.Money
@@ -179,12 +182,13 @@ fun SavingsGoalsContent(
           )
         }
       } else {
-        items(goals, key = { it.goal.id }) { summary ->
+        itemsIndexed(goals, key = { _, summary -> summary.goal.id }) { index, summary ->
           GoalCard(
             summary = summary,
             onContribute = { contributingTo = summary },
             onEdit = { editing = summary },
             onDelete = { deleting = summary },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
       }
@@ -240,6 +244,7 @@ private fun GoalCard(
   onContribute: () -> Unit,
   onEdit: () -> Unit,
   onDelete: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val extended = OceanTheme.colors
   val formatter = remember { FormatMoneyUseCase() }
@@ -258,7 +263,7 @@ private fun GoalCard(
     else "$currency ${summary.remainingMinor}"
   val progress = (summary.progressPercent.toFloat() / 100f).coerceIn(0f, 1f)
 
-  OceanCard(modifier = Modifier.fillMaxWidth().testTag("goal_card_${summary.goal.id}")) {
+  OceanCard(modifier = modifier.fillMaxWidth().testTag("goal_card_${summary.goal.id}")) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
@@ -332,13 +337,26 @@ private fun GoalCard(
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(
-          text = savedText,
-          style = MaterialTheme.typography.headlineSmall,
-          fontWeight = FontWeight.Bold,
-          color = extended.positive,
+        // Counts up on entry. A stored currency the app does not support falls back to the plain
+        // text, because animating a number we cannot format would hide the data problem.
+        if (supported) {
+          AnimatedAmountText(
+            amountMinor = summary.savedMinor,
+            currencyCode = currency,
+            style = MaterialTheme.typography.headlineSmall,
+            color = extended.positive,
+            modifier = Modifier.testTag("goal_saved_${summary.goal.id}"),
+            label = "goal_saved",
+          )
+        } else {
+          Text(
+            text = savedText,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = extended.positive,
           modifier = Modifier.testTag("goal_saved_${summary.goal.id}"),
-        )
+          )
+        }
       }
       Column(horizontalAlignment = Alignment.End) {
         Text(

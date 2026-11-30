@@ -198,7 +198,7 @@ fun SmartDetectionSettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xs)) {
               Button(
                 onClick = { viewModel.openNotificationSettings() },
-                colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 modifier = Modifier.weight(1f).testTag("enable_notification_access_button"),
               ) {
                 Text("Grant Access")
@@ -458,7 +458,7 @@ fun NotificationAccessSetupScreen(
         }
         Spacer(modifier = Modifier.height(OceanSpacing.sm))
         Text(
-          text = "Why SKYPLUS MONEY requests Notification Access:\n" +
+          text = "Why SkyPlus Money requests Notification Access:\n" +
             "• Automatically detects debit, credit, UPI, card, wallet, and refund alerts from your chosen bank/payment apps.\n" +
             "• Eliminates manual entry while staying 100% compliant with Google Play permissions.",
           style = MaterialTheme.typography.bodyMedium,
@@ -484,7 +484,7 @@ fun NotificationAccessSetupScreen(
 
       Button(
         onClick = { viewModel.openNotificationSettings() },
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.fillMaxWidth().testTag("open_system_notification_settings_btn"),
       ) {
         Text(if (isPermGranted) "Manage Android Notification Settings" else "Enable Notification Access in Settings")
@@ -557,7 +557,7 @@ fun SmsPolicyStatusScreen(
 
       Button(
         onClick = onOpenNotificationSetup,
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text("Use Notification Detection Instead")
@@ -576,6 +576,8 @@ fun ReviewQueueScreen(
   BackHandler(onBack = onNavigateBack)
   val reviewQueue by viewModel.reviewQueue.collectAsStateWithLifecycle()
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+  val expenseCategoryNames by viewModel.expenseCategoryNames.collectAsStateWithLifecycle()
+  val incomeCategoryNames by viewModel.incomeCategoryNames.collectAsStateWithLifecycle()
   var itemToApprove by remember { mutableStateOf<TransactionDetectionEvent?>(null) }
 
   Scaffold(
@@ -626,6 +628,8 @@ fun ReviewQueueScreen(
     TransactionCorrectionDialog(
       event = item,
       accounts = accounts,
+      expenseCategories = expenseCategoryNames,
+      incomeCategories = incomeCategoryNames,
       onDismiss = { itemToApprove = null },
       onConfirm = { accountId, type, category, merchant, amountDecimal ->
         viewModel.approveReviewItem(
@@ -721,7 +725,7 @@ fun ReviewQueueItemCard(
       Spacer(modifier = Modifier.width(OceanSpacing.xs))
       Button(
         onClick = onApprove,
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.testTag("approve_review_${item.id}"),
       ) {
         Text("Review & Correct")
@@ -734,6 +738,8 @@ fun ReviewQueueItemCard(
 fun TransactionCorrectionDialog(
   event: TransactionDetectionEvent,
   accounts: List<FinancialAccount>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
+  incomeCategories: List<String> = TransactionCategories.INCOME_CATEGORIES,
   onDismiss: () -> Unit,
   onConfirm: (
     accountId: String,
@@ -758,20 +764,21 @@ fun TransactionCorrectionDialog(
   var selectedCategory by remember {
     mutableStateOf(
       when (selectedType) {
-        TransactionType.INCOME -> TransactionCategories.INCOME_CATEGORIES.first()
+        TransactionType.INCOME -> incomeCategories.firstOrNull() ?: "Other Income"
         TransactionType.REFUND, TransactionType.REVERSAL -> "Refunds"
-        else -> TransactionCategories.EXPENSE_CATEGORIES.first()
+        else -> expenseCategories.firstOrNull() ?: "Other Expenses"
       }
     )
   }
   var merchantText by remember { mutableStateOf(event.detectedMerchant.orEmpty()) }
   var amountText by remember { mutableStateOf(event.detectedMoney.toBigDecimal().toPlainString()) }
 
+  // The user's own categories, so a correction can use a category they added.
   val categories =
     if (selectedType == TransactionType.INCOME || selectedType == TransactionType.REFUND) {
-      TransactionCategories.INCOME_CATEGORIES
+      incomeCategories
     } else {
-      TransactionCategories.EXPENSE_CATEGORIES
+      expenseCategories
     }
 
   AlertDialog(
@@ -903,7 +910,7 @@ fun AccountMappingScreen(
     floatingActionButton = {
       Button(
         onClick = { isAddDialogOpen = true },
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         modifier = Modifier.testTag("add_mapping_rule_button"),
       ) {
         Text("+ Add Mapping Rule")
@@ -1085,7 +1092,7 @@ fun DetectionHistoryScreen(
             Spacer(modifier = Modifier.height(OceanSpacing.xs))
             Row(horizontalArrangement = Arrangement.spacedBy(OceanSpacing.xs)) {
               OceanStatusBadge(
-                text = event.status.name,
+                text = event.status.displayLabel(),
                 tone = when (event.status) {
                   DetectionEventStatus.AUTO_SAVED, DetectionEventStatus.APPROVED -> BadgeTone.POSITIVE
                   DetectionEventStatus.IN_REVIEW -> BadgeTone.WARNING
@@ -1101,3 +1108,12 @@ fun DetectionHistoryScreen(
     }
   }
 }
+
+private fun DetectionEventStatus.displayLabel(): String =
+  when (this) {
+    DetectionEventStatus.AUTO_SAVED -> "Auto-saved"
+    DetectionEventStatus.APPROVED -> "Approved"
+    DetectionEventStatus.IN_REVIEW -> "In review"
+    DetectionEventStatus.DISMISSED -> "Dismissed"
+    DetectionEventStatus.DUPLICATE -> "Duplicate"
+  }

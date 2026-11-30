@@ -2,7 +2,10 @@ package com.example.navigation
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +27,6 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,9 +35,13 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.feature.tools.ToolsViewModel
+import com.example.feature.tools.ToolsSummary
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -62,6 +68,7 @@ import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.component.SkyplusNavItem
 import com.example.core.designsystem.component.SkyplusNavigationBar
 import com.example.core.designsystem.theme.OceanTheme
+import com.example.core.designsystem.theme.SkyplusMotion
 import com.example.core.security.DatabaseSecurityException
 import com.example.domain.model.AuthSessionState
 import com.example.domain.model.AuthenticatedUser
@@ -69,6 +76,7 @@ import com.example.domain.model.ThemePreference
 import com.example.feature.accounts.AccountDetailScreen
 import com.example.feature.accounts.AccountsContent
 import com.example.feature.accounts.AccountsScreen
+import com.example.core.notifications.ReminderPermissionEffect
 import com.example.feature.accounts.AccountsViewModel
 import com.example.feature.authentication.AuthFoundationScreen
 import com.example.feature.authentication.AuthLoadingScreen
@@ -98,6 +106,12 @@ import com.example.feature.loans.LoanDetailScreen
 import com.example.feature.loans.LoansContent
 import com.example.feature.loans.LoansScreen
 import com.example.feature.loans.LoansViewModel
+import com.example.feature.calculators.DepositCalculatorScreen
+import com.example.feature.calculators.SipCalculatorScreen
+import com.example.feature.categories.CategoriesScreen
+import com.example.feature.categories.CategoriesViewModel
+import com.example.feature.recurring.RecurringScreen
+import com.example.feature.recurring.RecurringViewModel
 import com.example.feature.reports.ReportsContent
 import com.example.feature.reports.ReportsScreen
 import com.example.feature.reports.ReportsViewModel
@@ -154,6 +168,9 @@ fun SkyplusAuthGateRoot(
   homeDashboardViewModel: HomeDashboardViewModel? = null,
   cardsViewModel: CardsViewModel? = null,
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
+  recurringViewModel: RecurringViewModel? = null,
+  categoriesViewModel: CategoriesViewModel? = null,
+  toolsViewModel: ToolsViewModel? = null,
 ) {
   if (databaseSecurityError != null) {
     DatabaseSecurityErrorScreen(
@@ -206,6 +223,9 @@ fun SkyplusAuthGateRoot(
             homeDashboardViewModel = homeDashboardViewModel,
             cardsViewModel = cardsViewModel,
             savingsGoalsViewModel = savingsGoalsViewModel,
+            recurringViewModel = recurringViewModel,
+            categoriesViewModel = categoriesViewModel,
+            toolsViewModel = toolsViewModel,
             modifier = modifier,
           )
         }
@@ -291,7 +311,16 @@ fun SkyplusAppShell(
   homeDashboardViewModel: HomeDashboardViewModel? = null,
   cardsViewModel: CardsViewModel? = null,
   savingsGoalsViewModel: SavingsGoalsViewModel? = null,
+  recurringViewModel: RecurringViewModel? = null,
+  categoriesViewModel: CategoriesViewModel? = null,
+  toolsViewModel: ToolsViewModel? = null,
 ) {
+  // Bill reminders need the notification permission; asking here means asking after sign-in.
+  ReminderPermissionEffect()
+
+  val toolsSummary by
+    (toolsViewModel?.summary ?: MutableStateFlow(ToolsSummary())).collectAsStateWithLifecycle()
+
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = backStackEntry?.destination
   val showTopLevelNav =
@@ -323,14 +352,16 @@ fun SkyplusAppShell(
       containerColor = MaterialTheme.colorScheme.background,
       topBar = {
         if (showTopLevelNav) {
-          CenterAlignedTopAppBar(
+          TopAppBar(
             title = {
-              Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
+              if (currentDestination?.hasRoute(SkyplusRoute.Home::class) == true) {
+                Text(
+                  text = stringResource(R.string.app_name),
+                  style = MaterialTheme.typography.titleLarge,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
             },
             actions = {
               IconButton(
@@ -357,7 +388,7 @@ fun SkyplusAppShell(
               }
             },
             colors =
-              TopAppBarDefaults.centerAlignedTopAppBarColors(
+              TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
               ),
@@ -422,8 +453,32 @@ fun SkyplusAppShell(
           NavHost(
             navController = navController,
             startDestination = SkyplusRoute.Home,
-            enterTransition = { fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium)) },
-            exitTransition = { fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) },
+            // A shared-axis slide: forward comes in from the right, back comes in from the left,
+            // so the direction of travel is visible. 260ms in, 160ms out.
+            enterTransition = {
+              slideInHorizontally(
+                initialOffsetX = { full -> full / 8 },
+                animationSpec = tween(SkyplusMotion.durationMedium, easing = SkyplusMotion.standard),
+              ) + fadeIn(tween(SkyplusMotion.durationShort))
+            },
+            exitTransition = {
+              slideOutHorizontally(
+                targetOffsetX = { full -> -full / 12 },
+                animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              ) + fadeOut(tween(SkyplusMotion.durationShort))
+            },
+            popEnterTransition = {
+              slideInHorizontally(
+                initialOffsetX = { full -> -full / 8 },
+                animationSpec = tween(SkyplusMotion.durationMedium, easing = SkyplusMotion.standard),
+              ) + fadeIn(tween(SkyplusMotion.durationShort))
+            },
+            popExitTransition = {
+              slideOutHorizontally(
+                targetOffsetX = { full -> full / 12 },
+                animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              ) + fadeOut(tween(SkyplusMotion.durationShort))
+            },
           ) {
             composable<SkyplusRoute.Home> {
               val dashboardState =
@@ -453,6 +508,28 @@ fun SkyplusAppShell(
                 },
               )
             }
+            composable<SkyplusRoute.SipCalculator> {
+              SipCalculatorScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable<SkyplusRoute.DepositCalculator> {
+              DepositCalculatorScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable<SkyplusRoute.Categories> {
+              if (categoriesViewModel != null) {
+                CategoriesScreen(
+                  viewModel = categoriesViewModel,
+                  onNavigateBack = { navController.popBackStack() },
+                )
+              }
+            }
+            composable<SkyplusRoute.Recurring> {
+              if (recurringViewModel != null) {
+                RecurringScreen(
+                  viewModel = recurringViewModel,
+                  onNavigateBack = { navController.popBackStack() },
+                )
+              }
+            }
             composable<SkyplusRoute.SavingsGoals> {
               if (savingsGoalsViewModel != null) {
                 SavingsGoalsScreen(viewModel = savingsGoalsViewModel)
@@ -476,6 +553,11 @@ fun SkyplusAppShell(
                 onOpenSettings = { navController.navigate(SkyplusRoute.Settings) },
                 onOpenCards = { navController.navigate(SkyplusRoute.Cards) },
                 onOpenSavingsGoals = { navController.navigate(SkyplusRoute.SavingsGoals) },
+                onOpenRecurring = { navController.navigate(SkyplusRoute.Recurring) },
+                onOpenCategories = { navController.navigate(SkyplusRoute.Categories) },
+                onOpenDepositCalculator = { navController.navigate(SkyplusRoute.DepositCalculator) },
+                onOpenSipCalculator = { navController.navigate(SkyplusRoute.SipCalculator) },
+                summary = toolsSummary,
               )
             }
             composable<SkyplusRoute.Transactions> {

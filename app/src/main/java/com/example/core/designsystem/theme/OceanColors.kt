@@ -14,26 +14,26 @@ import androidx.compose.ui.graphics.Color
 // ============================================================================================
 
 // Brand & structural navy
-val DeepOceanNavy = Color(0xFF061320)
-val DeepOceanSurface = Color(0xFF091B2E)
-val SubtleOceanBlue = Color(0xFF0E2640)
-val SubtleOceanBlueElevated = Color(0xFF143252)
-val OceanBorderBlue = Color(0xFF1E446B)
+val DeepOceanNavy = Color(0xFF1F1F1F)
+val DeepOceanSurface = Color(0xFF262626)
+val SubtleOceanBlue = Color(0xFF303030)
+val SubtleOceanBlueElevated = Color(0xFF3A3A3A)
+val OceanBorderBlue = Color(0xFF4A4A4A)
 
-val DeepOceanBlue = Color(0xFF0B4F7C)
-val OceanPrimaryLightMode = Color(0xFF0B4A74)
-val OceanPrimaryDarkMode = Color(0xFF4CA8E0)
+val DeepOceanBlue = Color(0xFF174EA6)
+val OceanPrimaryLightMode = Color(0xFF1A73E8)
+val OceanPrimaryDarkMode = Color(0xFF8AB4F8)
 
-val OceanTeal = Color(0xFF0D9488)
-val OceanTealBright = Color(0xFF2DD4BF)
+val OceanTeal = Color(0xFF1967D2)
+val OceanTealBright = Color(0xFF8AB4F8)
 
 // Accent — yellow. No gold anywhere in the system.
-val SkyplusYellow = Color(0xFFFACC15)
-val SkyplusYellowBright = Color(0xFFFDE047)
-val SkyplusYellowDeep = Color(0xFFA16207)
-val SkyplusYellowContainerLight = Color(0xFFFEF3C7)
-val SkyplusYellowContainerDark = Color(0xFF3E300B)
-val SkyplusOnYellow = Color(0xFF231A00)
+val SkyplusYellow = Color(0xFFF9AB00)
+val SkyplusYellowBright = Color(0xFFFDD663)
+val SkyplusYellowDeep = Color(0xFF8F5000)
+val SkyplusYellowContainerLight = Color(0xFFFEF7E0)
+val SkyplusYellowContainerDark = Color(0xFF3E2E00)
+val SkyplusOnYellow = Color(0xFF202124)
 
 /** @deprecated Gold is not part of the SKYPLUS identity. Use [SkyplusYellow]. */
 @Deprecated("Gold is not part of the SKYPLUS identity. Use SkyplusYellow.")
@@ -48,33 +48,33 @@ val OceanGoldBright = SkyplusYellowBright
 val OceanGoldDeep = SkyplusYellowDeep
 
 // Light theme surfaces
-val OceanMistBackground = Color(0xFFF3F8FC)
+val OceanMistBackground = Color(0xFFF8F9FA)
 val OceanMistSurface = Color(0xFFFFFFFF)
-val OceanMistCardSubtle = Color(0xFFE9F2F9)
-val OceanMistBorder = Color(0xFFCBDCEB)
-val OceanTextDark = Color(0xFF091E32)
-val OceanTextMutedLight = Color(0xFF47637E)
+val OceanMistCardSubtle = Color(0xFFFFFFFF)
+val OceanMistBorder = Color(0xFFDADCE0)
+val OceanTextDark = Color(0xFF202124)
+val OceanTextMutedLight = Color(0xFF5F6368)
 
 // Dark theme text
-val OceanTextLight = Color(0xFFF1F6FB)
-val OceanTextMutedDark = Color(0xFF9AB4CC)
+val OceanTextLight = Color(0xFFE8EAED)
+val OceanTextMutedDark = Color(0xFF9AA0A6)
 
 // Semantic status colours
-val OceanPositive = Color(0xFF10B981)
-val OceanPositiveContainerDark = Color(0xFF0B352A)
-val OceanPositiveContainerLight = Color(0xFFD1FAE5)
+val OceanPositive = Color(0xFF81C995)
+val OceanPositiveContainerDark = Color(0xFF1E3A22)
+val OceanPositiveContainerLight = Color(0xFFE6F4EA)
 
-val OceanWarning = Color(0xFFF59E0B)
-val OceanWarningContainerDark = Color(0xFF3A2809)
-val OceanWarningContainerLight = Color(0xFFFEF3C7)
+val OceanWarning = Color(0xFFFDD663)
+val OceanWarningContainerDark = Color(0xFF3E2E00)
+val OceanWarningContainerLight = Color(0xFFFEF7E0)
 
-val OceanNegative = Color(0xFFEF4444)
-val OceanNegativeContainerDark = Color(0xFF3D1419)
-val OceanNegativeContainerLight = Color(0xFFFEE2E2)
+val OceanNegative = Color(0xFFF28B82)
+val OceanNegativeContainerDark = Color(0xFF3C1F1E)
+val OceanNegativeContainerLight = Color(0xFFFCE8E6)
 
-val OceanInfo = Color(0xFF38BDF8)
-val OceanInfoContainerDark = Color(0xFF0C2F45)
-val OceanInfoContainerLight = Color(0xFFE0F2FE)
+val OceanInfo = Color(0xFF8AB4F8)
+val OceanInfoContainerDark = Color(0xFF1A2B45)
+val OceanInfoContainerLight = Color(0xFFE8F0FE)
 
 @Immutable
 data class OceanExtendedColors(
@@ -124,11 +124,11 @@ val DarkSkyplusChartPalette =
       listOf(
         SkyplusYellow,
         OceanTealBright,
-        Color(0xFF60A5FA),
-        Color(0xFFA78BFA),
-        Color(0xFFF472B6),
+        Color(0xFF8AB4F8),
+        Color(0xFFC58AF9),
+        Color(0xFFF28B82),
       ),
-    gridLine = Color(0xFF1E446B).copy(alpha = 0.55f),
+    gridLine = Color(0xFF4A4A4A).copy(alpha = 0.55f),
     axisLabel = OceanTextMutedDark,
     positive = OceanPositive,
     negative = OceanNegative,
@@ -140,14 +140,14 @@ val LightSkyplusChartPalette =
       listOf(
         SkyplusYellowDeep,
         OceanTeal,
-        Color(0xFF2563EB),
-        Color(0xFF7C3AED),
-        Color(0xFFDB2777),
+        Color(0xFF1A73E8),
+        Color(0xFF188038),
+        Color(0xFF8430CE),
       ),
-    gridLine = Color(0xFFCBDCEB),
+    gridLine = Color(0xFFDADCE0),
     axisLabel = OceanTextMutedLight,
-    positive = Color(0xFF059669),
-    negative = Color(0xFFDC2626),
+    positive = Color(0xFF0D652D),
+    negative = Color(0xFFC5221F),
   )
 
 val DarkOceanExtendedColors =
@@ -162,12 +162,12 @@ val DarkOceanExtendedColors =
     positiveContainer = OceanPositiveContainerDark,
     warning = OceanWarning,
     warningContainer = OceanWarningContainerDark,
-    negative = OceanNegative,
+    negative = Color(0xFFF28B82),
     negativeContainer = OceanNegativeContainerDark,
     info = OceanInfo,
     infoContainer = OceanInfoContainerDark,
-    heroGradientStart = Color(0xFF0A2A47),
-    heroGradientEnd = Color(0xFF0B4F6C),
+    heroGradientStart = Color(0x262626),
+    heroGradientEnd = Color(0x262626),
     isDark = true,
   )
 
@@ -178,17 +178,17 @@ val LightOceanExtendedColors =
     accent = SkyplusYellowDeep,
     onAccent = Color.White,
     accentContainer = SkyplusYellowContainerLight,
-    onAccentContainer = Color(0xFF423103),
-    positive = Color(0xFF059669),
+    onAccentContainer = Color(0x3C2F00),
+    positive = Color(0xFF0D652D),
     positiveContainer = OceanPositiveContainerLight,
-    warning = Color(0xFFD97706),
+    warning = Color(0xFF8F5000),
     warningContainer = OceanWarningContainerLight,
-    negative = Color(0xFFDC2626),
+    negative = Color(0xFFC5221F),
     negativeContainer = OceanNegativeContainerLight,
-    info = Color(0xFF0284C7),
+    info = Color(0xFF1967D2),
     infoContainer = OceanInfoContainerLight,
-    heroGradientStart = Color(0xFF083254),
-    heroGradientEnd = Color(0xFF0E647B),
+    heroGradientStart = Color(0xFFFFFFFF),
+    heroGradientEnd = Color(0xFFFFFFFF),
     isDark = false,
   )
 

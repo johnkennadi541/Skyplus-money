@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,10 +66,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.designsystem.component.BadgeTone
+import com.example.core.designsystem.component.AnimatedAmountText
 import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanNumericStyle
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.AccountType
@@ -155,7 +158,6 @@ fun AccountsContent(
           ) {
             groupedByCurrency.forEach { (curr, accList) ->
               val totalMinor = accList.sumOf { it.currentBalanceMinor }
-              val formattedTotal = FormatMoneyUseCase().format(Money.fromMinorUnits(totalMinor, curr))
               OceanCard {
                 Row(
                   modifier = Modifier.fillMaxWidth(),
@@ -174,10 +176,14 @@ fun AccountsContent(
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   }
-                  Text(
-                    text = formattedTotal,
+                  // Counts up once on entry. The value is the same at every frame; only the
+                  // journey there is animated, so a slow device still reads the right number.
+                  AnimatedAmountText(
+                    amountMinor = totalMinor,
+                    currencyCode = curr,
                     style = OceanNumericStyle,
                     color = OceanTheme.colors.gold,
+                    label = "accounts_total",
                   )
                 }
               }
@@ -215,14 +221,14 @@ fun AccountsContent(
           }
         }
       } else {
-        items(accounts, key = { it.id }) { account ->
+        itemsIndexed(accounts, key = { _, account -> account.id }) { index, account ->
           AccountListItem(
             account = account,
             onEdit = { accountToEdit = account },
             onToggleActive = { onToggleActive(account) },
             onDelete = { accountToDelete = account },
             onClick = { onOpenAccountDetail(account.id) },
-            modifier = Modifier.widthIn(max = 760.dp),
+            modifier = Modifier.widthIn(max = 760.dp).skyplusEnter(index),
           )
         }
       }
@@ -235,8 +241,8 @@ fun AccountsContent(
           .align(Alignment.BottomEnd)
           .padding(OceanSpacing.lg)
           .testTag("add_account_fab"),
-      containerColor = OceanTheme.colors.gold,
-      contentColor = Color.Black,
+      containerColor = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
       Icon(imageVector = Icons.Rounded.Add, contentDescription = "Add Account")
     }
@@ -402,10 +408,13 @@ fun AccountListItem(
 
       Row(verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.End) {
-          Text(
-            text = formattedBalance,
+          AnimatedAmountText(
+            amountMinor = account.currentBalanceMinor,
+            currencyCode = account.currencyCode,
             style = OceanNumericStyle,
-            color = if (account.currentBalanceMinor >= 0) OceanTheme.colors.positive else OceanTheme.colors.negative,
+            color =
+              if (account.currentBalanceMinor >= 0) OceanTheme.colors.positive
+              else OceanTheme.colors.negative,
           )
           Text(
             text = account.currencyCode,
@@ -540,14 +549,14 @@ fun AddEditAccountDialog(
             val isSelected = currencyCode.equals(curr, ignoreCase = true)
             Surface(
               shape = RoundedCornerShape(8.dp),
-              color = if (isSelected) OceanTheme.colors.gold.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface,
-              border = BorderStroke(1.dp, if (isSelected) OceanTheme.colors.gold else Color.Gray.copy(alpha = 0.4f)),
+              color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+              border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
               modifier = Modifier.clickable { currencyCode = curr }.testTag("currency_chip_$curr"),
             ) {
               Text(
                 text = curr,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isSelected) OceanTheme.colors.gold else MaterialTheme.colorScheme.onSurface,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 10.dp),
               )
             }

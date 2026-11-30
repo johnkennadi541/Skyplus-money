@@ -19,6 +19,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.core.designsystem.theme.OceanSpacing
@@ -38,6 +39,7 @@ fun SkyplusAlertDialog(
   dismissLabel: String? = "Cancel",
   destructive: Boolean = false,
   showWarningIcon: Boolean = false,
+  confirmTestTag: String? = null,
 ) {
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -62,10 +64,11 @@ fun SkyplusAlertDialog(
       Text(text = message, style = MaterialTheme.typography.bodyMedium)
     },
     confirmButton = {
+      val tagModifier = if (confirmTestTag != null) Modifier.testTag(confirmTestTag) else Modifier
       if (destructive) {
-        SkyplusDestructiveButton(text = confirmLabel, onClick = onConfirm)
+        SkyplusDestructiveButton(text = confirmLabel, onClick = onConfirm, modifier = tagModifier)
       } else {
-        SkyplusPrimaryButton(text = confirmLabel, onClick = onConfirm)
+        SkyplusPrimaryButton(text = confirmLabel, onClick = onConfirm, modifier = tagModifier)
       }
     },
     dismissButton =
@@ -84,6 +87,7 @@ fun SkyplusConfirmDialog(
   onConfirm: () -> Unit,
   onDismiss: () -> Unit,
   destructive: Boolean = false,
+  confirmTestTag: String? = null,
 ) {
   SkyplusAlertDialog(
     title = title,
@@ -93,6 +97,7 @@ fun SkyplusConfirmDialog(
     onDismiss = onDismiss,
     destructive = destructive,
     showWarningIcon = destructive,
+    confirmTestTag = confirmTestTag,
   )
 }
 

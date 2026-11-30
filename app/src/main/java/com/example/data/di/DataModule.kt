@@ -82,6 +82,18 @@ abstract class DataModule {
 
   @Binds
   @Singleton
+  abstract fun bindRecurringTransactionRepository(
+    impl: com.example.data.repository.RecurringTransactionRepositoryImpl
+  ): com.example.domain.repository.RecurringTransactionRepository
+
+  @Binds
+  @Singleton
+  abstract fun bindCategoryRepository(
+    impl: com.example.data.repository.CategoryRepositoryImpl
+  ): com.example.domain.repository.CategoryRepository
+
+  @Binds
+  @Singleton
   abstract fun bindShoppingRepository(
     impl: com.example.data.repository.ShoppingRepositoryImpl
   ): com.example.domain.repository.ShoppingRepository

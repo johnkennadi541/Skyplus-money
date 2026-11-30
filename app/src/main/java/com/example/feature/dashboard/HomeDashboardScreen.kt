@@ -1,6 +1,9 @@
 package com.example.feature.dashboard
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import com.example.core.designsystem.theme.SkyplusMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -165,19 +168,34 @@ fun HomeDashboardScreen(
       )
     }
 
-    when {
-      uiState.isLoading -> {
+    val dashboardPhase =
+      when {
+        uiState.isLoading -> "loading"
+        uiState.hasError -> "error"
+        uiState.isEmpty -> "empty"
+        else -> "content"
+      }
+
+    // The skeleton and the real content used to swap instantly, which read as a jump. 160ms is
+    // enough to connect the two states and short enough that nobody waits for their balance.
+    Crossfade(
+      targetState = dashboardPhase,
+      animationSpec = tween(durationMillis = SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+      label = "dashboard_phase",
+    ) { phase ->
+      when (phase) {
+        "loading" -> {
         SkyplusSkeletonCard()
         SkyplusSkeletonCard()
       }
-      uiState.hasError -> {
+        "error" -> {
         SkyplusInlineMessage(
           text = "Could not load your dashboard. Pull the figures again from Reports.",
           tone = SkyplusMessageTone.ERROR,
           icon = Icons.Rounded.TrendingDown,
         )
       }
-      uiState.isEmpty -> {
+        "empty" -> {
         SkyplusEmptyState(
           title = "No accounts yet",
           message = "Add your first account and record an income or expense to see your balance here.",
@@ -224,6 +242,7 @@ fun HomeDashboardScreen(
         )
       }
     }
+      }
 
     Spacer(modifier = Modifier.height(OceanSpacing.xs))
   }

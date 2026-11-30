@@ -731,7 +731,7 @@ fun ExportsAndEmailSection(
         }
         Button(
           onClick = { onOpenEmailPreview(recipientDraft) },
-          colors = ButtonDefaults.buttonColors(containerColor = extended.gold, contentColor = Color.Black),
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
           modifier = Modifier.weight(1f).minimumInteractiveComponentSize().testTag("email_preview_send_button"),
         ) {
           Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(16.dp))

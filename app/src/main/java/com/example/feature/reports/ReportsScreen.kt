@@ -412,7 +412,7 @@ fun ReportsContent(
       confirmButton = {
         Button(
           onClick = onConfirmSendEmail,
-          colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
           modifier = Modifier.testTag("confirm_launch_email_button"),
         ) {
           Text("Open Email App", fontWeight = FontWeight.Bold)

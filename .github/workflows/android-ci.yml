@@ -35,11 +35,28 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Compile Debug Kotlin
-        run: ./gradlew :app:compileDebugKotlin
+        run: ./gradlew :app:compileDebugKotlin :keystore-generator:assembleDebug
 
       # Blocking gate: every unit and Robolectric test must pass.
       - name: Run Unit & Robolectric Tests
-        run: ./gradlew :app:testDebugUnitTest
+        run: ./gradlew :app:testDebugUnitTest :keystore-generator:testDebugUnitTest
+
+      # Android Lint. Not blocking yet: there is no baseline, so the first runs
+      # exist to show what is there. Once a baseline is checked in, drop
+      # continue-on-error and this becomes a gate.
+      - name: Android Lint
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug --no-daemon
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.txt
+          if-no-files-found: ignore
 
       # Always print an exact count of what the suite actually executed, so the
       # result can be quoted without guessing.

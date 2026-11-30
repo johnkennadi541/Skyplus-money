@@ -753,6 +753,8 @@ class Phase2FinalDaoRemediationTest {
             recordGeneralTransactionUseCase = RecordGeneralTransactionUseCase(spyTxnRepo),
             updateTransactionUseCase = UpdateTransactionUseCase(spyTxnRepo),
             deleteTransactionUseCase = DeleteTransactionUseCase(spyTxnRepo),
+            categoryRepository =
+              com.example.data.repository.CategoryRepositoryImpl(database.categoryDao()),
           )
 
         val aliceTxn =
@@ -830,6 +832,8 @@ class Phase2FinalDaoRemediationTest {
             dismissReviewItemUseCase = DismissReviewItemUseCase(spyDetectionRepo),
             settingsUseCases = DetectionSettingsUseCases(spyDetectionRepo),
             getAccountsUseCase = GetAccountsUseCase(spyAccountRepo),
+            categoryRepository =
+              com.example.data.repository.CategoryRepositoryImpl(database.categoryDao()),
           )
         detectionVm.toggleNotificationDetection(false)
         detectionVm.addMappingRule(aliceAcc.id, "4321", "HDFC")

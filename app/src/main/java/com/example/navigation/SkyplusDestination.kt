@@ -10,7 +10,6 @@ import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PieChart
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Assessment
@@ -18,7 +17,6 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.PieChart
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.R
@@ -48,6 +46,10 @@ sealed interface SkyplusRoute {
 
   @Serializable data object SavingsGoals : SkyplusRoute
 
+  @Serializable data object SipCalculator : SkyplusRoute
+  @Serializable data object DepositCalculator : SkyplusRoute
+  @Serializable data object Categories : SkyplusRoute
+  @Serializable data object Recurring : SkyplusRoute
   @Serializable data object Settings : SkyplusRoute
 
   @Serializable data object Profile : SkyplusRoute
@@ -126,12 +128,5 @@ enum class TopLevelTab(
     selectedIcon = Icons.Rounded.Assessment,
     unselectedIcon = Icons.Outlined.Assessment,
     testTag = "nav_tab_reports",
-  ),
-  SETTINGS(
-    route = SkyplusRoute.Settings,
-    labelRes = R.string.nav_settings,
-    selectedIcon = Icons.Rounded.Settings,
-    unselectedIcon = Icons.Outlined.Settings,
-    testTag = "nav_tab_settings",
   ),
 }

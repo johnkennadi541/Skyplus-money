@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +45,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import com.example.core.designsystem.theme.SkyplusMotion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -78,6 +82,7 @@ import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanNumericStyle
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.FinancialAccount
@@ -102,10 +107,14 @@ fun TransactionsScreen(
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
   val filterState by viewModel.filterState.collectAsStateWithLifecycle()
   val userMessage by viewModel.userMessage.collectAsStateWithLifecycle()
+  val expenseCategoryNames by viewModel.expenseCategoryNames.collectAsStateWithLifecycle()
+  val incomeCategoryNames by viewModel.incomeCategoryNames.collectAsStateWithLifecycle()
 
   TransactionsContent(
     transactions = transactions,
     accounts = accounts,
+    expenseCategories = expenseCategoryNames,
+    incomeCategories = incomeCategoryNames,
     filterState = filterState,
     userMessage = userMessage,
     onDismissMessage = viewModel::dismissMessage,
@@ -145,6 +154,8 @@ fun TransactionsScreen(
 fun TransactionsContent(
   transactions: List<FinancialTransaction>,
   accounts: List<FinancialAccount>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
+  incomeCategories: List<String> = TransactionCategories.INCOME_CATEGORIES,
   filterState: TransactionsFilterState,
   userMessage: String? = null,
   onDismissMessage: () -> Unit = {},
@@ -395,13 +406,13 @@ fun TransactionsContent(
           }
         }
       } else {
-        items(transactions, key = { it.id }) { txn ->
+        itemsIndexed(transactions, key = { _, txn -> txn.id }) { index, txn ->
           val account = accounts.firstOrNull { it.id == txn.accountId }
           TransactionListItem(
             transaction = txn,
             accountName = account?.name ?: "Account",
             onClick = { selectedTransactionForDetails = txn },
-            modifier = Modifier.widthIn(max = 760.dp),
+            modifier = Modifier.widthIn(max = 760.dp).skyplusEnter(index),
           )
         }
       }
@@ -414,8 +425,8 @@ fun TransactionsContent(
           .align(Alignment.BottomEnd)
           .padding(OceanSpacing.lg)
           .testTag("add_transaction_fab"),
-      containerColor = OceanTheme.colors.gold,
-      contentColor = Color.Black,
+      containerColor = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
       Icon(imageVector = Icons.Rounded.Add, contentDescription = "Add Transaction")
     }
@@ -452,6 +463,8 @@ fun TransactionsContent(
   if (isAddSheetOpen || transactionToEdit != null) {
     AddEditTransactionBottomSheet(
       accounts = accounts,
+      expenseCategories = expenseCategories,
+      incomeCategories = incomeCategories,
       transactionToEdit = transactionToEdit,
       onDismiss = {
         isAddSheetOpen = false
@@ -609,7 +622,10 @@ fun TransactionListItem(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
           if (transaction.status != TransactionStatus.COMPLETED) {
-            OceanStatusBadge(text = transaction.status.name, tone = BadgeTone.WARNING)
+            OceanStatusBadge(
+              text = transaction.status.displayLabel(),
+              tone = transaction.status.badgeTone(),
+            )
           }
           if (transaction.isAutomaticallyDetected) {
             OceanStatusBadge(text = "Auto-Saved", tone = BadgeTone.POSITIVE)
@@ -624,6 +640,8 @@ fun TransactionListItem(
 @Composable
 fun AddEditTransactionBottomSheet(
   accounts: List<FinancialAccount>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
+  incomeCategories: List<String> = TransactionCategories.INCOME_CATEGORIES,
   transactionToEdit: FinancialTransaction? = null,
   initialTabIndex: Int = 0,
   onDismiss: () -> Unit,
@@ -795,10 +813,26 @@ fun AddEditTransactionBottomSheet(
       ) {
         accounts.forEach { acc ->
           val isSelected = selectedAccountId == acc.id
+          val chipColor by
+            animateColorAsState(
+              targetValue =
+                if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surface,
+              animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              label = "account_chip_color",
+            )
+          val chipBorder by
+            animateColorAsState(
+              targetValue =
+                if (isSelected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline,
+              animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+              label = "account_chip_border",
+            )
           Surface(
             shape = RoundedCornerShape(8.dp),
-            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f)),
+            color = chipColor,
+            border = BorderStroke(1.dp, chipBorder),
             modifier = Modifier.clickable { selectedAccountId = acc.id },
           ) {
             Text(
@@ -819,10 +853,18 @@ fun AddEditTransactionBottomSheet(
         ) {
           accounts.filter { it.id != selectedAccountId }.forEach { acc ->
             val isSelected = destAccountId == acc.id
+            val destChipColor by
+              animateColorAsState(
+                targetValue =
+                  if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                  else MaterialTheme.colorScheme.surface,
+                animationSpec = tween(SkyplusMotion.durationShort, easing = SkyplusMotion.standard),
+                label = "dest_chip_color",
+              )
             Surface(
               shape = RoundedCornerShape(8.dp),
-              color = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-              border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.secondary else Color.Gray.copy(alpha = 0.4f)),
+              color = destChipColor,
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
               modifier = Modifier.clickable { destAccountId = acc.id },
             ) {
               Text(
@@ -848,11 +890,13 @@ fun AddEditTransactionBottomSheet(
       }
 
       if (selectedTab != 2) {
+        // The categories the user owns, not the hardcoded list: a category added on the
+        // Categories screen must appear here the next time this sheet opens.
         val categories =
           when (selectedTab) {
-            1 -> TransactionCategories.INCOME_CATEGORIES
-            3 -> TransactionCategories.INCOME_CATEGORIES + TransactionCategories.EXPENSE_CATEGORIES
-            else -> TransactionCategories.EXPENSE_CATEGORIES
+            1 -> incomeCategories
+            3 -> incomeCategories + expenseCategories
+            else -> expenseCategories
           }
 
         Text("Category", style = MaterialTheme.typography.labelMedium)
@@ -864,8 +908,8 @@ fun AddEditTransactionBottomSheet(
             val isSelected = selectedCategory == cat
             Surface(
               shape = RoundedCornerShape(8.dp),
-              color = if (isSelected) OceanTheme.colors.gold.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface,
-              border = BorderStroke(1.dp, if (isSelected) OceanTheme.colors.gold else Color.Gray.copy(alpha = 0.4f)),
+              color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+              border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
               modifier = Modifier.clickable { selectedCategory = cat },
             ) {
               Text(
@@ -961,7 +1005,7 @@ fun AddEditTransactionBottomSheet(
             selectedAccountId.isNotBlank() &&
             (!isCrossCurrencyTransfer || destAmountText.isNotBlank()),
         modifier = Modifier.fillMaxWidth().testTag("save_transaction_button"),
-        colors = ButtonDefaults.buttonColors(containerColor = OceanTheme.colors.gold, contentColor = Color.Black),
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
       ) {
         Text(if (isEditing) "Update Transaction" else "Save Transaction", fontWeight = FontWeight.Bold)
       }
@@ -1002,7 +1046,7 @@ fun TransactionDetailsDialog(
         DetailRow("Category", transaction.category)
         transaction.merchantOrPayee?.let { DetailRow("Merchant/Payee", it) }
         DetailRow("Date", dateStr)
-        DetailRow("Status", transaction.status.name)
+        DetailRow("Status", transaction.status.displayLabel())
         DetailRow("Transaction ID", transaction.id.take(12) + "…")
         transaction.linkedTransferId?.let { DetailRow("Transfer Link ID", it.take(12) + "…") }
         transaction.referenceId?.let { DetailRow("Reference ID", it) }
@@ -1052,3 +1096,19 @@ private fun DetailRow(label: String, value: String, isHighlighted: Boolean = fal
 }
 
 private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+private fun TransactionStatus.displayLabel(): String =
+  when (this) {
+    TransactionStatus.COMPLETED -> "Completed"
+    TransactionStatus.PENDING -> "Pending"
+    TransactionStatus.FAILED -> "Failed"
+    TransactionStatus.CANCELLED -> "Cancelled"
+  }
+
+private fun TransactionStatus.badgeTone(): BadgeTone =
+  when (this) {
+    TransactionStatus.COMPLETED -> BadgeTone.POSITIVE
+    TransactionStatus.PENDING -> BadgeTone.WARNING
+    TransactionStatus.FAILED -> BadgeTone.NEGATIVE
+    TransactionStatus.CANCELLED -> BadgeTone.INFO
+  }

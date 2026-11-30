@@ -14,11 +14,13 @@ import com.example.data.local.db.AppDatabase
 import com.example.data.local.db.DatabaseMigrations
 import com.example.data.local.db.dao.AccountMappingRuleDao
 import com.example.data.local.db.dao.BudgetDao
+import com.example.data.local.db.dao.CategoryDao
 import com.example.data.local.db.dao.CreditCardDao
 import com.example.data.local.db.dao.FinancialAccountDao
 import com.example.data.local.db.dao.FinancialTransactionDao
 import com.example.data.local.db.dao.InvestmentDao
 import com.example.data.local.db.dao.LoanDao
+import com.example.data.local.db.dao.RecurringTransactionDao
 import com.example.data.local.db.dao.SavingsGoalDao
 import com.example.data.local.db.dao.ShoppingDao
 import com.example.data.local.db.dao.TransactionDetectionEventDao
@@ -73,16 +75,7 @@ object DatabaseModule {
 
     val builder =
       Room.databaseBuilder(context, AppDatabase::class.java, DatabaseContract.DATABASE_NAME)
-        .addMigrations(
-          DatabaseMigrations.MIGRATION_1_2,
-          DatabaseMigrations.MIGRATION_2_3,
-          DatabaseMigrations.MIGRATION_3_4,
-          DatabaseMigrations.MIGRATION_4_5,
-          DatabaseMigrations.MIGRATION_5_6,
-          DatabaseMigrations.MIGRATION_6_7,
-          DatabaseMigrations.MIGRATION_7_8,
-          DatabaseMigrations.MIGRATION_8_9,
-        )
+        .addMigrations(*DatabaseMigrations.ALL.toTypedArray())
 
     if (factoryHolder.delegate != null || factoryHolder.lastError != null) {
       builder.openHelperFactory(factoryHolder)
@@ -106,16 +99,7 @@ object DatabaseModule {
   ): AppDatabase {
     val builder =
       Room.databaseBuilder(context, AppDatabase::class.java, DatabaseContract.DATABASE_NAME)
-        .addMigrations(
-          DatabaseMigrations.MIGRATION_1_2,
-          DatabaseMigrations.MIGRATION_2_3,
-          DatabaseMigrations.MIGRATION_3_4,
-          DatabaseMigrations.MIGRATION_4_5,
-          DatabaseMigrations.MIGRATION_5_6,
-          DatabaseMigrations.MIGRATION_6_7,
-          DatabaseMigrations.MIGRATION_7_8,
-          DatabaseMigrations.MIGRATION_8_9,
-        )
+        .addMigrations(*DatabaseMigrations.ALL.toTypedArray())
 
     val encryptedFactory =
       createEncryptedFactoryOrThrow(
@@ -227,4 +211,11 @@ object DatabaseModule {
   @Provides
   fun provideShoppingDao(database: AppDatabase): ShoppingDao =
     database.shoppingDao()
+
+  @Provides
+  fun provideRecurringTransactionDao(database: AppDatabase): RecurringTransactionDao =
+    database.recurringTransactionDao()
+
+  @Provides
+  fun provideCategoryDao(database: AppDatabase): CategoryDao = database.categoryDao()
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -63,8 +64,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.core.designsystem.component.BadgeTone
 import com.example.core.designsystem.component.OceanCard
+import com.example.core.designsystem.component.animatedFraction
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.Budget
@@ -91,12 +94,14 @@ fun BudgetsScreen(
   val summaries by viewModel.summariesByCurrency.collectAsStateWithLifecycle()
   val accounts by viewModel.accounts.collectAsStateWithLifecycle()
   val userMessage by viewModel.userMessage.collectAsStateWithLifecycle()
+  val expenseCategoryNames by viewModel.expenseCategoryNames.collectAsStateWithLifecycle()
   val isErrorMessage by viewModel.isErrorMessage.collectAsStateWithLifecycle()
   val selectedCurrency by viewModel.selectedCurrency.collectAsStateWithLifecycle()
   val budgetPeriods by viewModel.budgetPeriods.collectAsStateWithLifecycle()
 
   BudgetsContent(
     budgets = budgets,
+    expenseCategories = expenseCategoryNames,
     summaries = summaries,
     periods = budgetPeriods,
     accounts = accounts,
@@ -121,6 +126,7 @@ fun BudgetsScreen(
 @Composable
 fun BudgetsContent(
   budgets: List<BudgetStatus>,
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
   summaries: Map<String, BudgetSummary>,
   periods: List<com.example.domain.model.BudgetPeriod> = emptyList(),
   accounts: List<FinancialAccount>,
@@ -289,8 +295,9 @@ fun BudgetsContent(
 
             Spacer(modifier = Modifier.height(OceanSpacing.sm))
             val summaryProgress = (activeSummary.averageUtilizationPercent / 100.0).toFloat().coerceIn(0f, 1f)
+            val summaryProgressAnimated = animatedFraction(summaryProgress, "budget_summary_progress")
             LinearProgressIndicator(
-              progress = { summaryProgress },
+              progress = { summaryProgressAnimated },
               modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
               color = if (activeSummary.averageUtilizationPercent >= 100.0) OceanTheme.colors.negative
               else if (activeSummary.averageUtilizationPercent >= 75.0) OceanTheme.colors.warning
@@ -372,11 +379,12 @@ fun BudgetsContent(
           }
         }
       } else {
-        items(filteredBudgets, key = { it.budget.id }) { status ->
+        itemsIndexed(filteredBudgets, key = { _, s -> s.budget.id }) { index, status ->
           BudgetCard(
             status = status,
             onEdit = { budgetToEdit = status.budget },
             onDelete = { budgetToDelete = status.budget },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
       }
@@ -402,6 +410,7 @@ fun BudgetsContent(
   if (showCreateDialog) {
     BudgetFormDialog(
       title = "Create New Budget",
+      expenseCategories = expenseCategories,
       initialCurrency = activeCurrency,
       availableCurrencies = availableCurrencies,
       onDismiss = { showCreateDialog = false },
@@ -431,6 +440,7 @@ fun BudgetsContent(
 
     BudgetFormDialog(
       title = "Edit Budget",
+      expenseCategories = expenseCategories,
       initialName = budget.name,
       initialCategory = budget.category,
       initialAmount = initialAmount,
@@ -576,8 +586,9 @@ private fun BudgetCard(
     Spacer(modifier = Modifier.height(OceanSpacing.sm))
 
     // Progress Bar
+    val progressAnimated = animatedFraction(progress, "budget_progress")
     LinearProgressIndicator(
-      progress = { progress },
+      progress = { progressAnimated },
       modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
       color = progressColor,
       trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -642,6 +653,7 @@ private fun BudgetFormDialog(
   title: String,
   initialName: String = "",
   initialCategory: String = TransactionCategories.EXPENSE_CATEGORIES.first(),
+  expenseCategories: List<String> = TransactionCategories.EXPENSE_CATEGORIES,
   initialAmount: String = "",
   initialCurrency: String = "USD",
   initialPeriodType: BudgetPeriodType = BudgetPeriodType.MONTHLY,
@@ -706,7 +718,7 @@ private fun BudgetFormDialog(
             expanded = categoryExpanded,
             onDismissRequest = { categoryExpanded = false },
           ) {
-            TransactionCategories.EXPENSE_CATEGORIES.forEach { cat ->
+            expenseCategories.forEach { cat ->
               DropdownMenuItem(
                 text = { Text(cat) },
                 onClick = {
