@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -66,6 +67,7 @@ import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.animatedFraction
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.Budget
@@ -377,11 +379,12 @@ fun BudgetsContent(
           }
         }
       } else {
-        items(filteredBudgets, key = { it.budget.id }) { status ->
+        itemsIndexed(filteredBudgets, key = { _, s -> s.budget.id }) { index, status ->
           BudgetCard(
             status = status,
             onEdit = { budgetToEdit = status.budget },
             onDelete = { budgetToDelete = status.budget },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
       }

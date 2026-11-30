@@ -1,7 +1,12 @@
 package com.example.core.designsystem.motion
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -67,5 +72,35 @@ fun SkyplusFadeSlideIn(
         ),
   ) {
     content()
+  }
+}
+
+/**
+ * Fades and lifts an item into place once, when it first composes.
+ *
+ * Used by every list in the app so that a screen arriving does not read as a flash of content.
+ * The stagger is capped at the first six rows on purpose: staggering a long list makes the bottom
+ * of the screen arrive visibly later than the top, which looks like jank rather than motion.
+ *
+ * Honours the system "remove animations" setting, because animateFloatAsState does.
+ */
+@Composable
+fun Modifier.skyplusEnter(index: Int = 0): Modifier {
+  var entered by remember { mutableStateOf(false) }
+  val fraction by
+    animateFloatAsState(
+      targetValue = if (entered) 1f else 0f,
+      animationSpec =
+        tween(
+          durationMillis = SkyplusMotion.durationMedium,
+          delayMillis = index.coerceIn(0, 5) * 40,
+          easing = SkyplusMotion.standard,
+        ),
+      label = "enter_$index",
+    )
+  LaunchedEffect(Unit) { entered = true }
+  return this.graphicsLayer {
+    alpha = fraction
+    translationY = (1f - fraction) * 16f
   }
 }

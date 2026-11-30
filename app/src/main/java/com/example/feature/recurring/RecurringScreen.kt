@@ -34,6 +34,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.designsystem.component.OceanCard
+import com.example.core.designsystem.motion.skyplusEnter
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.component.BadgeTone
@@ -131,11 +133,12 @@ fun RecurringScreen(
           modifier = Modifier.fillMaxSize().testTag("recurring_list"),
           verticalArrangement = Arrangement.spacedBy(OceanSpacing.xs),
         ) {
-          items(state.rules, key = { it.id }) { rule ->
+          itemsIndexed(state.rules, key = { _, rule -> rule.id }) { index, rule ->
             RecurringRuleCard(
               rule = rule,
               onToggle = { viewModel.toggleActive(rule) },
               onDelete = { viewModel.deleteRule(rule) },
+              modifier = Modifier.skyplusEnter(index),
             )
           }
           item {
@@ -179,6 +182,7 @@ private fun RecurringRuleCard(
   rule: RecurringTransaction,
   onToggle: () -> Unit,
   onDelete: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val dateFormatter = remember { SimpleDateFormat("dd MMM", Locale.getDefault()) }
   val amount = FormatMoneyUseCase().format(rule.money)
@@ -188,7 +192,7 @@ private fun RecurringRuleCard(
       RecurrenceFrequency.WEEKLY -> "Every week"
     }
 
-  OceanCard {
+  OceanCard(modifier = modifier) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Column(modifier = Modifier.weight(1f)) {
         Text(

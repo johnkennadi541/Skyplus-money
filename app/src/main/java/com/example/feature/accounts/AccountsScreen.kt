@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,6 +71,7 @@ import com.example.core.designsystem.component.OceanCard
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.OceanStatusBadge
 import com.example.core.designsystem.theme.OceanNumericStyle
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.AccountType
@@ -156,7 +158,6 @@ fun AccountsContent(
           ) {
             groupedByCurrency.forEach { (curr, accList) ->
               val totalMinor = accList.sumOf { it.currentBalanceMinor }
-              val formattedTotal = FormatMoneyUseCase().format(Money.fromMinorUnits(totalMinor, curr))
               OceanCard {
                 Row(
                   modifier = Modifier.fillMaxWidth(),
@@ -175,10 +176,14 @@ fun AccountsContent(
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                   }
-                  Text(
-                    text = formattedTotal,
+                  // Counts up once on entry. The value is the same at every frame; only the
+                  // journey there is animated, so a slow device still reads the right number.
+                  AnimatedAmountText(
+                    amountMinor = totalMinor,
+                    currencyCode = curr,
                     style = OceanNumericStyle,
                     color = OceanTheme.colors.gold,
+                    label = "accounts_total",
                   )
                 }
               }
@@ -216,14 +221,14 @@ fun AccountsContent(
           }
         }
       } else {
-        items(accounts, key = { it.id }) { account ->
+        itemsIndexed(accounts, key = { _, account -> account.id }) { index, account ->
           AccountListItem(
             account = account,
             onEdit = { accountToEdit = account },
             onToggleActive = { onToggleActive(account) },
             onDelete = { accountToDelete = account },
             onClick = { onOpenAccountDetail(account.id) },
-            modifier = Modifier.widthIn(max = 760.dp),
+            modifier = Modifier.widthIn(max = 760.dp).skyplusEnter(index),
           )
         }
       }

@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.designsystem.component.OceanCard
+import com.example.core.designsystem.motion.skyplusEnter
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.example.core.designsystem.component.OceanSectionHeader
 import com.example.core.designsystem.component.SkyplusInlineMessage
 import com.example.core.designsystem.component.SkyplusMessageTone
@@ -122,11 +124,12 @@ fun CategoriesScreen(
             modifier = Modifier.padding(top = OceanSpacing.sm),
           )
         }
-        items(state.expenseCategories, key = { it.id }) { category ->
+        itemsIndexed(state.expenseCategories, key = { _, c -> c.id }) { index, category ->
           CategoryRow(
             category = category,
             onRename = { editing = category },
             onDelete = { viewModel.deleteCategory(category) },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
         item {
@@ -137,11 +140,12 @@ fun CategoriesScreen(
             modifier = Modifier.padding(top = OceanSpacing.sm),
           )
         }
-        items(state.incomeCategories, key = { it.id }) { category ->
+        itemsIndexed(state.incomeCategories, key = { _, c -> c.id }) { index, category ->
           CategoryRow(
             category = category,
             onRename = { editing = category },
             onDelete = { viewModel.deleteCategory(category) },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
         item { Spacer(modifier = Modifier.height(OceanSpacing.lg)) }
@@ -178,8 +182,13 @@ fun CategoriesScreen(
 }
 
 @Composable
-private fun CategoryRow(category: Category, onRename: () -> Unit, onDelete: () -> Unit) {
-  OceanCard {
+private fun CategoryRow(
+  category: Category,
+  onRename: () -> Unit,
+  onDelete: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  OceanCard(modifier = modifier) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Column(modifier = Modifier.weight(1f)) {
         Text(

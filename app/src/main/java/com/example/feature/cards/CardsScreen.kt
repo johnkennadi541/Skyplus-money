@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -48,6 +49,7 @@ import com.example.core.designsystem.component.SkyplusInlineMessage
 import com.example.core.designsystem.component.SkyplusMessageTone
 import com.example.core.designsystem.component.SkyplusPrimaryButton
 import com.example.core.designsystem.component.SkyplusTextField
+import com.example.core.designsystem.motion.skyplusEnter
 import com.example.core.designsystem.theme.OceanSpacing
 import com.example.core.designsystem.theme.OceanTheme
 import com.example.domain.model.CreditCardNetwork
@@ -163,10 +165,11 @@ fun CardsContent(
           )
         }
       } else {
-        items(cards, key = { it.card.id }) { summary ->
+        itemsIndexed(cards, key = { _, s -> s.card.id }) { index, summary ->
           CardTile(
             summary = summary,
             onDelete = { cardToDelete = summary },
+            modifier = Modifier.skyplusEnter(index),
           )
         }
       }
@@ -203,6 +206,7 @@ fun CardsContent(
 private fun CardTile(
   summary: CreditCardSummary,
   onDelete: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val extended = OceanTheme.colors
   val formatter = remember { FormatMoneyUseCase() }
@@ -210,7 +214,7 @@ private fun CardTile(
   val limitText = formatter.format(Money.fromMinorUnits(summary.card.creditLimitMinor, summary.card.currencyCode))
   val utilisation = (summary.utilisationPercent.toFloat() / 100f).coerceIn(0f, 1f)
 
-  OceanCard(modifier = Modifier.fillMaxWidth().testTag("card_tile_${summary.card.id}")) {
+  OceanCard(modifier = modifier.fillMaxWidth().testTag("card_tile_${summary.card.id}")) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.SpaceBetween,
