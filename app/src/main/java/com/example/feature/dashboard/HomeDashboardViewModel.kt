@@ -66,8 +66,14 @@ constructor(
     authRepository
       .observeAuthSession()
       .flatMapLatest { session ->
-        val uid = (session as? AuthSessionState.Authenticated)?.user?.uid
+        val user = (session as? AuthSessionState.Authenticated)?.user
+        val uid = user?.uid
         activeUid = uid
+        // Only the first word: "Good morning, John" reads better than the full legal name, and a
+        // Google display name is often the whole thing.
+        val firstName =
+          user?.displayName?.trim()?.substringBefore(' ')?.takeIf { it.isNotBlank() }
+            ?: user?.email?.substringBefore('@')?.takeIf { it.isNotBlank() }
         if (uid == null) {
           flowOf(HomeDashboardUiState(isLoading = false, isEmpty = true))
         } else {
@@ -86,7 +92,11 @@ constructor(
               preferredCurrencyCode = null,
               formatMoney = { money -> formatMoneyUseCase(money) },
             )
-              .copy(cards = layout.order, hiddenCards = layout.hidden)
+              .copy(
+                cards = layout.order,
+                hiddenCards = layout.hidden,
+                firstName = firstName,
+              )
           }
         }
       }

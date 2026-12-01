@@ -156,7 +156,8 @@ fun HomeDashboardScreen(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       OceanSectionHeader(
-        title = "Overview",
+        // The name comes from the Google account, so the greeting costs the user nothing to set up.
+        title = uiState.firstName?.let { "Hello, $it" } ?: "Overview",
         subtitle = "This month · ${uiState.currencyCode}",
         modifier = Modifier.weight(1f),
       )
