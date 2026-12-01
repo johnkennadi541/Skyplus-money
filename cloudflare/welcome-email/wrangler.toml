@@ -1,0 +1,17 @@
+name = "skyplus-welcome-email"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# The Firebase project these tokens must belong to. Overridden per environment.
+[vars]
+FIREBASE_PROJECT_ID = "REPLACE_WITH_YOUR_PROJECT_ID"
+WELCOME_SENDER = "welcome@skyplus.app"
+WELCOME_SENDER_NAME = "SkyPlus Money"
+
+# Idempotency: one welcome per Firebase uid, forever.
+[[kv_namespaces]]
+binding = "WELCOME_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# The Resend API key is a secret, never a var:
+#   wrangler secret put RESEND_API_KEY
