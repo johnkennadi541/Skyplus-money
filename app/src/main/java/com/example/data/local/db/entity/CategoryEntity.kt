@@ -22,6 +22,7 @@ import androidx.room.PrimaryKey
     Index(value = ["userId", "type", "nameKey"], unique = true),
   ],
 )
+@kotlinx.serialization.Serializable
 data class CategoryEntity(
   @PrimaryKey val id: String,
   val userId: String,
