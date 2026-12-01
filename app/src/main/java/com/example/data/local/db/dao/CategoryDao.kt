@@ -37,6 +37,10 @@ interface CategoryDao {
 
   @Update suspend fun update(entity: CategoryEntity)
 
+  /** Bulk delete used by a restore. Scoped by user, like every other write here. */
+  @Query("DELETE FROM categories WHERE userId = :userId")
+  suspend fun deleteAllForUser(userId: String)
+
   @Query("DELETE FROM categories WHERE userId = :userId AND id = :id")
   suspend fun delete(userId: String, id: String)
 }

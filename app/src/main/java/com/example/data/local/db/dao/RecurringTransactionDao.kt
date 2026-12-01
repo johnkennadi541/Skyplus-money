@@ -36,6 +36,10 @@ interface RecurringTransactionDao {
 
   @Update suspend fun update(entity: RecurringTransactionEntity)
 
+  /** Bulk delete used by a restore. Scoped by user, like every other write here. */
+  @Query("DELETE FROM recurring_transactions WHERE userId = :userId")
+  suspend fun deleteAllForUser(userId: String)
+
   @Query("DELETE FROM recurring_transactions WHERE userId = :userId AND id = :id")
   suspend fun delete(userId: String, id: String)
 
