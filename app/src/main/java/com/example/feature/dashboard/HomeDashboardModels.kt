@@ -42,6 +42,8 @@ data class HomeTransactionRow(
  * by [com.example.domain.usecase.FormatMoneyUseCase] so the UI never does arithmetic.
  */
 data class HomeDashboardUiState(
+  /** The first name from the Google account, used for the greeting. Null when signed out. */
+  val firstName: String? = null,
   val isLoading: Boolean = true,
   val hasError: Boolean = false,
   val isEmpty: Boolean = false,
