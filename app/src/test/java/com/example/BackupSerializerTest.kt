@@ -52,7 +52,7 @@ class BackupSerializerTest {
       isAutomaticallyDetected = false,
       sourceApplication = null,
       referenceId = "UPI123",
-      confidenceScore = 0.0,
+      confidenceScore = 0f,
       createdAt = 1L,
       updatedAt = 2L,
       normalizedMerchant = "swiggy",
