@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.EventRepeat
@@ -85,6 +86,7 @@ fun ToolsScreen(
   onOpenDepositCalculator: () -> Unit = {},
   onOpenSipCalculator: () -> Unit = {},
   onOpenNetWorth: () -> Unit = {},
+  onOpenBackup: () -> Unit = {},
   summary: ToolsSummary = ToolsSummary(),
   modifier: Modifier = Modifier,
 ) {
@@ -159,6 +161,7 @@ fun ToolsScreen(
       query = query,
       tools =
         listOf(
+          ToolSpec(Icons.Rounded.Backup, "Backup", "Encrypted daily backup and your passphrase", "tools_backup_item", onOpenBackup),
           ToolSpec(Icons.Rounded.Settings, "Settings", "Theme, legal and account preferences", "tools_settings_item", onOpenSettings),
         ),
     )
