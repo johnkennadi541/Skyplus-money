@@ -25,8 +25,9 @@ import org.robolectric.annotation.Config
 /**
  * The restore.
  *
- * The tests are about what happens when things go wrong, because that is the only part of a restore
- * a user will ever notice: a good restore is invisible, and a bad one costs them their history.
+ * The tests are mostly about what happens when things go wrong, because that is the only part of a
+ * restore a user will ever notice: a good restore is invisible, and a bad one costs them their
+ * history.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -42,7 +43,8 @@ class BackupRestorerTest {
   @Before
   fun setUp() {
     context = ApplicationProvider.getApplicationContext()
-    database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+    database =
+      Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
     restorer =
       BackupRestorer(
         database = database,
@@ -75,6 +77,30 @@ class BackupRestorerTest {
       updatedAt = 2L,
     )
 
+  private fun transaction(id: String = "txn_1") =
+    FinancialTransactionEntity(
+      id = id,
+      userId = "someone_else",
+      accountId = "new_account",
+      type = "EXPENSE",
+      status = "COMPLETED",
+      amountMinor = 50_000L,
+      currencyCode = "INR",
+      category = "Food & Dining",
+      merchantOrPayee = "Swiggy",
+      notes = null,
+      transactionDate = 1_699_000_000_000L,
+      linkedTransferId = null,
+      transferDestinationAccountId = null,
+      isAutomaticallyDetected = false,
+      sourceApplication = null,
+      referenceId = null,
+      confidenceScore = 0f,
+      createdAt = 1L,
+      updatedAt = 2L,
+      normalizedMerchant = null,
+    )
+
   private fun envelope(payload: BackupPayload, pass: CharArray = passphrase): ByteArray =
     BackupCrypto.encrypt(pass, BackupSerializer.encode(payload))
 
@@ -86,31 +112,7 @@ class BackupRestorerTest {
       BackupPayload(
         exportedAtMillis = 1L,
         accounts = listOf(account("new_account", owner = "someone_else")),
-        transactions =
-          listOf(
-            FinancialTransactionEntity(
-              id = "txn_1",
-              userId = "someone_else",
-              accountId = "new_account",
-              type = "EXPENSE",
-              status = "COMPLETED",
-              amountMinor = 50_000L,
-              currencyCode = "INR",
-              category = "Food & Dining",
-              merchantOrPayee = "Swiggy",
-              notes = null,
-              transactionDate = 1_699_000_000_000L,
-              linkedTransferId = null,
-              transferDestinationAccountId = null,
-              isAutomaticallyDetected = false,
-              sourceApplication = null,
-              referenceId = null,
-              confidenceScore = 0f,
-              createdAt = 1L,
-              updatedAt = 2L,
-              normalizedMerchant = null,
-            )
-          ),
+        transactions = listOf(transaction()),
         categories =
           listOf(
             CategoryEntity(
@@ -131,7 +133,7 @@ class BackupRestorerTest {
     assertTrue("restore should succeed: ${result.exceptionOrNull()}", result.isSuccess)
     assertEquals(1, result.getOrThrow().accounts)
 
-    val accounts = database.financialAccountDao().getAccounts(uid).first()
+    val accounts = database.financialAccountDao().getActiveAccountsSync(uid)
     assertEquals(1, accounts.size)
     assertEquals("new_account", accounts.first().id)
     assertEquals("the row must belong to the signed-in user", uid, accounts.first().userId)
@@ -150,7 +152,7 @@ class BackupRestorerTest {
     val result = restorer.restore(uid, envelope(payload), "ZZZZ-ZZZZ-ZZZZ-ZZZZ".toCharArray())
 
     assertTrue("a wrong passphrase must fail", result.isFailure)
-    val accounts = database.financialAccountDao().getAccounts(uid).first()
+    val accounts = database.financialAccountDao().getActiveAccountsSync(uid)
     assertEquals("the existing account must survive", 1, accounts.size)
     assertEquals("keep_me", accounts.first().id)
   }
@@ -162,7 +164,7 @@ class BackupRestorerTest {
     val result = restorer.restore(uid, "definitely not a backup".toByteArray(), passphrase)
 
     assertTrue(result.isFailure)
-    val accounts = database.financialAccountDao().getAccounts(uid).first()
+    val accounts = database.financialAccountDao().getActiveAccountsSync(uid)
     assertEquals(1, accounts.size)
     assertEquals("keep_me", accounts.first().id)
   }
