@@ -96,6 +96,10 @@ interface FinancialTransactionDao {
     )
   }
 
+  /** Bulk delete used by a restore. Scoped by user, like every other write here. */
+  @Query("DELETE FROM financial_transactions WHERE userId = :userId")
+  suspend fun deleteAllForUser(userId: String)
+
   @Query("DELETE FROM financial_transactions WHERE userId = :userId AND id = :transactionId")
   suspend fun deleteTransaction(userId: String, transactionId: String)
 

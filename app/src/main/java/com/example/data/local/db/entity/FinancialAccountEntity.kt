@@ -10,6 +10,7 @@ import com.example.domain.model.FinancialAccount
   tableName = "financial_accounts",
   indices = [Index(value = ["userId"]), Index(value = ["userId", "name"])],
 )
+@kotlinx.serialization.Serializable
 data class FinancialAccountEntity(
   @PrimaryKey val id: String,
   val userId: String,

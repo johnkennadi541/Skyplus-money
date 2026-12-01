@@ -18,6 +18,7 @@ import com.example.domain.model.TransactionType
     Index(value = ["userId", "normalizedMerchant"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class FinancialTransactionEntity(
   @PrimaryKey val id: String,
   val userId: String,

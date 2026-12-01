@@ -22,6 +22,7 @@ import androidx.room.PrimaryKey
     Index(value = ["userId", "isActive"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class RecurringTransactionEntity(
   @PrimaryKey val id: String,
   val userId: String,
