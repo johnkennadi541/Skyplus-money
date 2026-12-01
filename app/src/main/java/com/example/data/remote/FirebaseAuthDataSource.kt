@@ -7,6 +7,8 @@ import com.example.domain.model.AuthResult
 import com.example.domain.model.AuthSessionState
 import com.example.domain.model.AuthenticatedUser
 import com.google.firebase.FirebaseNetworkException
+import com.example.core.onboarding.WelcomeEmailSender
+import dagger.hilt.android.qualifiers.ApplicationContext
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -36,7 +38,10 @@ interface FirebaseAuthGateway {
  * Never stores passwords or Google ID tokens and never logs credential values.
  */
 @Singleton
-class FirebaseAuthDataSource @Inject constructor(private val firebaseAuth: FirebaseAuth) :
+class FirebaseAuthDataSource @Inject constructor(
+  @ApplicationContext private val appContext: android.content.Context,
+  private val firebaseAuth: FirebaseAuth,
+) :
   FirebaseAuthGateway {
 
   override fun observeSession(): Flow<AuthSessionState> = callbackFlow {
@@ -65,6 +70,17 @@ class FirebaseAuthDataSource @Inject constructor(private val firebaseAuth: Fireb
       val authResult = firebaseAuth.signInWithCredential(credential).await()
       val user = authResult.user
       if (user != null) {
+        // Fire and forget: a welcome email must never be able to break a sign-in. The sender checks
+        // whether the account is new and whether this uid was already welcomed.
+        runCatching {
+          val token = user.getIdToken(false).await().token
+          WelcomeEmailSender.sendOnce(
+            context = appContext,
+            uid = user.uid,
+            idToken = token ?: "",
+            accountCreatedAtMillis = user.metadata?.creationTimestamp ?: 0L,
+          )
+        }
         AuthResult.Success(user.toDomainUser())
       } else {
         AuthResult.Failure(AuthError.FirebaseAuthenticationFailed)

@@ -21,6 +21,11 @@ android {
     versionCode = 1
     versionName = "1.0"
 
+    // The welcome-email worker (Cloudflare). Blank by default, so a build without one makes no
+    // network call at all. Set with -PwelcomeWorkerUrl=https://...
+    val welcomeWorkerUrl = (project.findProperty("welcomeWorkerUrl") as String?) ?: ""
+    buildConfigField("String", "WELCOME_WORKER_URL", "\"$welcomeWorkerUrl\"")
+
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
