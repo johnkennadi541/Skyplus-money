@@ -26,8 +26,10 @@ class SkyplusMoneyApp : Application(), Configuration.Provider {
   @Inject lateinit var backupScheduler: BackupScheduler
 
   override fun onCreate() {
-    backupScheduler.schedule()
     super.onCreate()
+    // Scheduling must never be the reason the app fails to start. WorkManager is not initialised in
+    // every test process, and a backup that cannot be scheduled is not worth a crash on launch.
+    runCatching { backupScheduler.schedule() }
     // The notification channel must exist before anything posts to it.
     ReminderChannels.ensureCreated(this)
     // Bill reminders: wake at the next due date, not on a daily timer.
