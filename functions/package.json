@@ -1,0 +1,17 @@
+{
+  "name": "skyplus-money-functions",
+  "description": "Server-side triggers for SkyPlus Money",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "scripts": {
+    "lint": "node --check index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.0.0",
+    "@sendgrid/mail": "^8.1.4"
+  },
+  "private": true
+}
