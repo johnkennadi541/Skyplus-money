@@ -15,6 +15,7 @@ import com.example.domain.model.PriceSourceType
     Index(value = ["userId", "currencyCode"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class InvestmentHoldingEntity(
   @PrimaryKey val id: String,
   val userId: String,

@@ -23,6 +23,7 @@ import com.example.domain.model.LoanPaymentStatus
     Index(value = ["userId", "loanId", "idempotencyKey"], unique = true),
   ],
 )
+@kotlinx.serialization.Serializable
 data class LoanPaymentEntity(
   @PrimaryKey val id: String,
   val loanId: String,

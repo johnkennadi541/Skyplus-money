@@ -15,6 +15,7 @@ import com.example.domain.model.BudgetPeriodType
     Index(value = ["userId", "periodEnd"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class BudgetPeriodEntity(
   @PrimaryKey val id: String,
   val userId: String,

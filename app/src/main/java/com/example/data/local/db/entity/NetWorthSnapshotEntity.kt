@@ -21,6 +21,7 @@ import androidx.room.PrimaryKey
     Index(value = ["userId", "monthKey"], unique = true),
   ],
 )
+@kotlinx.serialization.Serializable
 data class NetWorthSnapshotEntity(
   @PrimaryKey val id: String,
   val userId: String,

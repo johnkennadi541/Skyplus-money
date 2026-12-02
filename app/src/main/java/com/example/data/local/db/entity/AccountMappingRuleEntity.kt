@@ -13,6 +13,7 @@ import com.example.domain.model.AccountMappingRule
     Index(value = ["userId", "matchPattern"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class AccountMappingRuleEntity(
   @PrimaryKey val id: String,
   val userId: String,

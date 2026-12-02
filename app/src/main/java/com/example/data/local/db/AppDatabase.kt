@@ -3,6 +3,7 @@ package com.example.data.local.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.example.data.local.db.dao.AccountMappingRuleDao
+import com.example.data.local.db.dao.BackupMaintenanceDao
 import com.example.data.local.db.dao.BudgetDao
 import com.example.data.local.db.dao.CreditCardDao
 import com.example.data.local.db.dao.CategoryDao
@@ -76,4 +77,7 @@ abstract class AppDatabase : RoomDatabase() {
   abstract fun recurringTransactionDao(): RecurringTransactionDao
   abstract fun categoryDao(): CategoryDao
   abstract fun netWorthSnapshotDao(): NetWorthSnapshotDao
+
+  /** Bulk deletes used by a restore. See [BackupMaintenanceDao] for why this is not on the others. */
+  abstract fun backupMaintenanceDao(): BackupMaintenanceDao
 }

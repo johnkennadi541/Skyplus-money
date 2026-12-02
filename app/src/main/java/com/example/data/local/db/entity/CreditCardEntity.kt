@@ -13,6 +13,7 @@ import com.example.domain.model.CreditCardNetwork
     Index(value = ["userId"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class CreditCardEntity(
   @PrimaryKey val id: String,
   val userId: String,

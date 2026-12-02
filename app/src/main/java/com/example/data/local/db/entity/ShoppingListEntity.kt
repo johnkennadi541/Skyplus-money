@@ -13,6 +13,7 @@ import com.example.domain.model.ShoppingList
     Index(value = ["userId", "currencyCode"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class ShoppingListEntity(
   @PrimaryKey val id: String,
   val userId: String,

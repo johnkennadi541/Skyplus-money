@@ -45,14 +45,7 @@ class BackupRestorerTest {
     context = ApplicationProvider.getApplicationContext()
     database =
       Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-    restorer =
-      BackupRestorer(
-        database = database,
-        accountDao = database.financialAccountDao(),
-        transactionDao = database.financialTransactionDao(),
-        categoryDao = database.categoryDao(),
-        recurringDao = database.recurringTransactionDao(),
-      )
+    restorer = BackupRestorer(database = database)
   }
 
   @After

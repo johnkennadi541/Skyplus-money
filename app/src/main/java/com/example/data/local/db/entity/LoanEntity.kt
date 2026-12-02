@@ -16,6 +16,7 @@ import com.example.domain.model.LoanType
     Index(value = ["userId", "nextDueDate"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class LoanEntity(
   @PrimaryKey val id: String,
   val userId: String,
