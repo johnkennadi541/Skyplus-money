@@ -22,6 +22,7 @@ import com.example.domain.model.InvestmentTransactionType
     Index(value = ["userId", "holdingId", "transactionDate"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class InvestmentTransactionEntity(
   @PrimaryKey val id: String,
   val holdingId: String,

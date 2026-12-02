@@ -22,6 +22,7 @@ import com.example.domain.model.ShoppingStorePriceRecord
     Index(value = ["userId", "listId"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class ShoppingStorePriceEntity(
   @PrimaryKey val id: String,
   val itemId: String,

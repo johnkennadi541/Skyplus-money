@@ -13,6 +13,7 @@ import com.example.domain.model.SavingsGoal
     Index(value = ["userId", "currencyCode"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class SavingsGoalEntity(
   @PrimaryKey val id: String,
   val userId: String,
@@ -75,6 +76,7 @@ data class SavingsGoalEntity(
     Index(value = ["userId", "goalId", "contributedAt"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class SavingsContributionEntity(
   @PrimaryKey val id: String,
   val userId: String,

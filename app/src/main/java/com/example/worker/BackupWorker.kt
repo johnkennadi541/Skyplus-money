@@ -5,13 +5,9 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.core.backup.BackupCrypto
+import com.example.core.backup.BackupExporter
 import com.example.core.backup.BackupPassphraseStore
-import com.example.core.backup.BackupPayload
 import com.example.core.backup.BackupSerializer
-import com.example.data.local.db.dao.CategoryDao
-import com.example.data.local.db.dao.FinancialAccountDao
-import com.example.data.local.db.dao.FinancialTransactionDao
-import com.example.data.local.db.dao.RecurringTransactionDao
 import com.example.domain.model.AuthSessionState
 import com.example.domain.repository.AuthRepository
 import dagger.assisted.Assisted
@@ -43,10 +39,7 @@ constructor(
   @Assisted params: WorkerParameters,
   private val authRepository: AuthRepository,
   private val passphraseStore: BackupPassphraseStore,
-  private val accountDao: FinancialAccountDao,
-  private val transactionDao: FinancialTransactionDao,
-  private val categoryDao: CategoryDao,
-  private val recurringDao: RecurringTransactionDao,
+  private val exporter: BackupExporter,
 ) : CoroutineWorker(appContext, params) {
 
   override suspend fun doWork(): Result {
@@ -55,14 +48,9 @@ constructor(
         ?: return Result.success() // Signed out: nothing to back up, and nothing to say.
 
     return runCatching {
-        val payload =
-          BackupPayload(
-            exportedAtMillis = System.currentTimeMillis(),
-            accounts = accountDao.getActiveAccountsSync(userId),
-            transactions = transactionDao.getAllTransactions(userId).first(),
-            categories = categoryDao.observeAll(userId).first(),
-            recurringRules = recurringDao.observeAll(userId).first(),
-          )
+        // Coverage lives in BackupExporter and is defined by BackupTableRegistry, so this worker
+        // cannot fall behind a new table without a test failing.
+        val payload = exporter.export(userId)
 
         val plaintext = BackupSerializer.encode(payload)
         val hash = sha256(plaintext)

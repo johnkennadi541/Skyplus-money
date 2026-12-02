@@ -18,6 +18,7 @@ import com.example.domain.model.TransactionType
     Index(value = ["userId", "receivedAt"]),
   ],
 )
+@kotlinx.serialization.Serializable
 data class TransactionDetectionEventEntity(
   @PrimaryKey val id: String,
   val userId: String,
