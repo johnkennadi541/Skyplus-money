@@ -54,7 +54,9 @@ fun OceanCard(
 ) {
   val extended = OceanTheme.colors
   val containerColor = extended.cardSubtle
-  val border = BorderStroke(1.dp, extended.cardBorder.copy(alpha = 0.75f))
+  // Softer than a hairline border and lighter than a shadow: the card should sit on the page,
+  // not float above it. A premium surface is quiet, not decorated.
+  val border = BorderStroke(1.dp, extended.cardBorder.copy(alpha = 0.5f))
 
   if (onClick != null) {
     // A tappable card shrinks 2% under the finger. It is the smallest animation in the app and the
@@ -64,22 +66,22 @@ fun OceanCard(
       onClick = onClick,
       interactionSource = interactionSource,
       modifier = modifier.fillMaxWidth().skyplusPressScale(interactionSource),
-      shape = MaterialTheme.shapes.medium,
+      shape = MaterialTheme.shapes.large,
       colors = CardDefaults.cardColors(containerColor = containerColor),
       border = border,
-      elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+      elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-      Column(modifier = Modifier.padding(OceanSpacing.md), content = content)
+      Column(modifier = Modifier.padding(OceanSpacing.cardPadding), content = content)
     }
   } else {
     Card(
       modifier = modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.medium,
+      shape = MaterialTheme.shapes.large,
       colors = CardDefaults.cardColors(containerColor = containerColor),
       border = border,
-      elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+      elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-      Column(modifier = Modifier.padding(OceanSpacing.md), content = content)
+      Column(modifier = Modifier.padding(OceanSpacing.cardPadding), content = content)
     }
   }
 }
@@ -126,14 +128,16 @@ fun OceanSectionHeader(
   Column(modifier = modifier.fillMaxWidth()) {
     Text(
       text = title,
-      style = MaterialTheme.typography.titleLarge,
+      // One step up from the old size, with a tighter leading: the heading should read as a place,
+      // not as a label on the content below it.
+      style = MaterialTheme.typography.headlineSmall,
       color = MaterialTheme.colorScheme.onBackground,
     )
     if (subtitle != null) {
-      Spacer(modifier = Modifier.height(2.dp))
+      Spacer(modifier = Modifier.height(OceanSpacing.xxs))
       Text(
         text = subtitle,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }

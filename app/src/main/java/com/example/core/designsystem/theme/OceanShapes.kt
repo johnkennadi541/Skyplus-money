@@ -23,5 +23,11 @@ object OceanSpacing {
   val xxl = 48.dp
 
   /** Horizontal gutter used by every screen so content lines up across the app. */
-  val screenHorizontal = 20.dp
+  val screenHorizontal = 24.dp
+
+  /** Inside a card. Larger than the gap between cards, so a card reads as one object. */
+  val cardPadding = 20.dp
+
+  /** Between cards in a list. Deliberately smaller than the padding inside them. */
+  val cardGap = 12.dp
 }
