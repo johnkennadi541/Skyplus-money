@@ -35,18 +35,18 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Compile Debug Kotlin
-        run: ./gradlew :app:compileDebugKotlin :keystore-generator:assembleDebug
+        run: ./gradlew :app:compileDebugKotlin :keystore-generator:assembleDebug -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
 
       # Blocking gate: every unit and Robolectric test must pass.
       - name: Run Unit & Robolectric Tests
-        run: ./gradlew :app:testDebugUnitTest :keystore-generator:testDebugUnitTest
+        run: ./gradlew :app:testDebugUnitTest :keystore-generator:testDebugUnitTest -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
 
       # Android Lint. Not blocking yet: there is no baseline, so the first runs
       # exist to show what is there. Once a baseline is checked in, drop
       # continue-on-error and this becomes a gate.
       - name: Android Lint
         continue-on-error: true
-        run: ./gradlew :app:lintDebug --no-daemon
+        run: ./gradlew :app:lintDebug --no-daemon -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
 
       - name: Upload lint report
         if: always()
@@ -207,7 +207,7 @@ jobs:
           SKYPLUS_DEBUG_STORE_PASSWORD: ${{ secrets.SKYPLUS_DEBUG_STORE_PASSWORD }}
           SKYPLUS_DEBUG_KEY_PASSWORD: ${{ secrets.SKYPLUS_DEBUG_KEY_PASSWORD }}
           SKYPLUS_DEBUG_KEY_ALIAS: ${{ secrets.SKYPLUS_DEBUG_KEY_ALIAS }}
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
 
       - name: Report APK details
         run: |

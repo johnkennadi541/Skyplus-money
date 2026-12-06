@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           echo "::add-mask::$STORE_PASSWORD"
           echo "::add-mask::$KEY_PASSWORD"
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
       - name: Verify APK signature matches permanent certificate
         env: { EXPECTED_FINGERPRINT: ${{ vars.RELEASE_CERT_SHA256 }} }
         run: |
