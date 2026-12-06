@@ -23,7 +23,7 @@ val OceanTypography =
   Typography(
     displaySmall =
       TextStyle(
-        fontFamily = SpaceGroteskFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 38.sp,
@@ -31,7 +31,7 @@ val OceanTypography =
       ),
     headlineMedium =
       TextStyle(
-        fontFamily = SpaceGroteskFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
@@ -39,14 +39,14 @@ val OceanTypography =
       ),
     headlineSmall =
       TextStyle(
-        fontFamily = SpaceGroteskFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
       ),
     titleLarge =
       TextStyle(
-        fontFamily = SpaceGroteskFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
@@ -95,14 +95,14 @@ val OceanTypography =
       ),
     labelMedium =
       TextStyle(
-        fontFamily = JetBrainsMonoFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
       ),
     labelSmall =
       TextStyle(
-        fontFamily = JetBrainsMonoFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
