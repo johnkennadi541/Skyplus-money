@@ -2,21 +2,17 @@ package com.example.core.designsystem.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.example.R
 
-val SpaceGroteskFamily = FontFamily(Font(R.font.space_grotesk, FontWeight.Normal))
-
-val PlusJakartaSansFamily = FontFamily(Font(R.font.plus_jakarta_sans, FontWeight.Normal))
-
-val JetBrainsMonoFamily = FontFamily(Font(R.font.jetbrains_mono, FontWeight.Normal))
+// The app uses the platform font (Roboto on Android). It is the font every user already reads
+// every day, it follows the system font-size and accessibility settings without extra work, and it
+// costs nothing in APK size — three bundled TTFs were removed for this.
 
 val OceanNumericStyle =
   TextStyle(
-    fontFamily = PlusJakartaSansFamily,
+    fontFamily = FontFamily.Default,
     fontWeight = FontWeight.SemiBold,
     fontSize = 14.sp,
     lineHeight = 20.sp,
@@ -57,42 +53,42 @@ val OceanTypography =
       ),
     titleMedium =
       TextStyle(
-        fontFamily = PlusJakartaSansFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
       ),
     titleSmall =
       TextStyle(
-        fontFamily = PlusJakartaSansFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
       ),
     bodyLarge =
       TextStyle(
-        fontFamily = PlusJakartaSansFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
       ),
     bodyMedium =
       TextStyle(
-        fontFamily = PlusJakartaSansFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
       ),
     bodySmall =
       TextStyle(
-        fontFamily = PlusJakartaSansFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
       ),
     labelLarge =
       TextStyle(
-        fontFamily = PlusJakartaSansFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
