@@ -22,7 +22,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Require confirmation
-        env: { CONFIRMATION: ${{ inputs.confirmation }} }
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           set -euo pipefail
           [ "$CONFIRMATION" = "BUILD-RELEASE-APK" ] || { echo "::error::Confirmation mismatch"; exit 1; }
@@ -74,7 +75,8 @@ jobs:
           echo "::add-mask::$KEY_PASSWORD"
           ./gradlew :app:assembleRelease --no-daemon --stacktrace -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
       - name: Verify APK signature matches permanent certificate
-        env: { EXPECTED_FINGERPRINT: ${{ vars.RELEASE_CERT_SHA256 }} }
+        env:
+          EXPECTED_FINGERPRINT: ${{ vars.RELEASE_CERT_SHA256 }}
         run: |
           set -euo pipefail
           APK=app/build/outputs/apk/release/app-release.apk
